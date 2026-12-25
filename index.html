@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Med 8 KKU v38 - Shortcut ส่งข้อมูลการออกกำลังกาย</title>
+  <title>Med 8 KKU v40 - Shortcut ส่งข้อมูลการออกกำลังกาย</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -501,7 +501,7 @@
 
 function sanitizeSheetName(periodKey) {
   if (!periodKey) return 'Workouts';
-  const cleaned = String(periodKey).replace(/[\\/?*\[\]:]/g, '_').slice(0, 80);
+  const cleaned = String(periodKey).replace(/[\\\\/?*\\[\\]:]/g, '_').slice(0, 80);
   return cleaned ? 'Workouts_' + cleaned : 'Workouts';
 }
 
@@ -526,13 +526,37 @@ function getConfigSheet(ss) {
   return sh;
 }
 
+function getMembersSheet(ss) {
+  let sh = ss.getSheetByName('_Members');
+  if (!sh) {
+    sh = ss.insertSheet('_Members');
+    sh.appendRow(['name', 'gender', 'updatedAt']);
+  }
+  return sh;
+}
+
+function normalizeIsoDate(val) {
+  if (!val) return '';
+  if (Object.prototype.toString.call(val) === '[object Date]' && !isNaN(val.getTime())) {
+    return Utilities.formatDate(val, Session.getScriptTimeZone() || 'Asia/Bangkok', 'yyyy-MM-dd');
+  }
+  const s = String(val).trim();
+  const m = s.match(/^(\\d{4}-\\d{2}-\\d{2})/);
+  return m ? m[1] : s;
+}
+
 function readPeriodConfig(ss) {
   const sh = getConfigSheet(ss);
   const rows = sh.getDataRange().getValues();
   for (let i = 1; i < rows.length; i++) {
     if (rows[i][0] === 'active_period') {
       try {
-        return rows[i][1] ? JSON.parse(rows[i][1]) : null;
+        const parsed = rows[i][1] ? JSON.parse(rows[i][1]) : null;
+        if (!parsed) return null;
+        return {
+          start: normalizeIsoDate(parsed.start || ''),
+          end: normalizeIsoDate(parsed.end || '')
+        };
       } catch (e) {
         return null;
       }
@@ -544,15 +568,48 @@ function readPeriodConfig(ss) {
 function writePeriodConfig(ss, periodObj) {
   const sh = getConfigSheet(ss);
   const rows = sh.getDataRange().getValues();
-  const val = periodObj ? JSON.stringify(periodObj) : '';
+  const cleanPeriod = periodObj ? {
+    start: normalizeIsoDate(periodObj.start || ''),
+    end: normalizeIsoDate(periodObj.end || '')
+  } : null;
+  const val = cleanPeriod ? JSON.stringify(cleanPeriod) : '';
   const now = new Date().toISOString();
   for (let i = 1; i < rows.length; i++) {
     if (rows[i][0] === 'active_period') {
       sh.getRange(i + 1, 2, 1, 2).setValues([[val, now]]);
-      return;
+      return cleanPeriod;
     }
   }
   sh.appendRow(['active_period', val, now]);
+  return cleanPeriod;
+}
+
+function readMembersMap(ss) {
+  const sh = getMembersSheet(ss);
+  const rows = sh.getDataRange().getValues();
+  const map = {};
+  for (let i = 1; i < rows.length; i++) {
+    const name = String(rows[i][0] || '').trim();
+    const gender = rows[i][1] === 'F' ? 'F' : 'M';
+    if (name) map[name] = gender;
+  }
+  return map;
+}
+
+function upsertMember(ss, name, gender) {
+  const cleanName = String(name || '').trim();
+  if (!cleanName) return;
+  const cleanGender = gender === 'F' ? 'F' : 'M';
+  const sh = getMembersSheet(ss);
+  const rows = sh.getDataRange().getValues();
+  const now = new Date().toISOString();
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0] || '').trim() === cleanName) {
+      sh.getRange(i + 1, 2, 1, 2).setValues([[cleanGender, now]]);
+      return;
+    }
+  }
+  sh.appendRow([cleanName, cleanGender, now]);
 }
 
 function jsonResponse(obj) {
@@ -565,12 +622,14 @@ function doGet(e) {
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const periodConfig = readPeriodConfig(ss);
+    const memberGenders = readMembersMap(ss);
     const sheets = ss.getSheets().filter(s => s.getName() === 'Workouts' || s.getName().startsWith('Workouts_'));
+
     if (sheets.length === 0) {
       const periodKey = (periodConfig && periodConfig.start && periodConfig.end)
         ? periodConfig.start + '_' + periodConfig.end : '';
       getOrCreateSheet(ss, periodKey);
-      return jsonResponse({ entries: [], period: periodConfig, sheets: [] });
+      return jsonResponse({ entries: [], period: periodConfig, members: memberGenders, sheets: [] });
     }
 
     const byId = new Map();
@@ -583,10 +642,15 @@ function doGet(e) {
         .forEach(r => {
           const obj = {};
           headers.forEach((h, i) => obj[h] = r[i]);
+          const userName = String(obj.user || '').trim();
+          const gender = memberGenders[userName] || (obj.gender === 'F' ? 'F' : 'M');
+          obj.user = userName;
+          obj.gender = gender;
+          obj.date = normalizeIsoDate(obj.date);
           obj.id = Number(obj.id) || obj.id;
-          obj.distance = obj.distance === '' ? null : Number(obj.distance);
-          obj.kcal = obj.kcal === '' ? null : Number(obj.kcal);
-          obj.avgHr = obj.avgHr === '' ? null : Number(obj.avgHr);
+          obj.distance = (obj.distance === '' || obj.distance === null) ? null : Number(obj.distance);
+          obj.kcal = (obj.kcal === '' || obj.kcal === null) ? null : Number(obj.kcal);
+          obj.avgHr = (obj.avgHr === '' || obj.avgHr === null) ? null : Number(obj.avgHr);
           byId.set(String(obj.id), obj);
         });
     });
@@ -594,6 +658,7 @@ function doGet(e) {
     return jsonResponse({
       entries: Array.from(byId.values()),
       period: periodConfig,
+      members: memberGenders,
       sheets: sheets.map(s => s.getName())
     });
   } catch (err) {
@@ -611,9 +676,13 @@ function doPost(e) {
     const action = payload.action || 'upsert';
 
     if (action === 'set_period') {
-      const periodObj = payload.period || null;
-      writePeriodConfig(ss, periodObj);
-      return jsonResponse({ ok: true, period: periodObj });
+      const saved = writePeriodConfig(ss, payload.period || null);
+      return jsonResponse({ ok: true, period: saved });
+    }
+
+    if (action === 'upsert_member') {
+      upsertMember(ss, payload.name, payload.gender);
+      return jsonResponse({ ok: true, members: readMembersMap(ss) });
     }
 
     const x = payload.entry || {};
@@ -637,14 +706,19 @@ function doPost(e) {
       return jsonResponse({ ok: deletedCount > 0, deletedCount });
     }
 
+    const userName = String(x.user || '').trim();
+    const gender = x.gender === 'F' ? 'F' : 'M';
+    if (userName) upsertMember(ss, userName, gender);
+
     const sh = getOrCreateSheet(ss, periodKey);
     const rows = sh.getDataRange().getValues();
+    const cleanDate = normalizeIsoDate(x.date || '');
 
     const rowData = [
       x.id || Date.now(),
-      x.user || '',
-      x.gender || 'M',
-      x.date || '',
+      userName,
+      gender,
+      cleanDate,
       x.activity || '',
       x.distance ?? '',
       x.kcal ?? '',
@@ -667,11 +741,10 @@ function doPost(e) {
     }
 
     // 2) Deduplicate only by imgHash
-    const userVal = String(rowData[1]);
     const hashVal = String(rowData[10]);
     if (hashVal) {
       for (let i = 1; i < rows.length; i++) {
-        if (String(rows[i][1]) === userVal && String(rows[i][10]) === hashVal) {
+        if (String(rows[i][1]) === userName && String(rows[i][10]) === hashVal) {
           return jsonResponse({ ok: true, skipped: 'duplicate_hash', sheet: sh.getName() });
         }
       }
@@ -696,6 +769,17 @@ function doPost(e) {
       const url = getSyncUrl();
       if (!url) return false;
       try {
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'set_period', period: periodObj || null })
+        });
+        if (resp && resp.ok) {
+          const data = await resp.json().catch(() => null);
+          return !data || data.ok !== false;
+        }
+      } catch (e) {}
+      try {
         await fetch(url, {
           method: 'POST',
           mode: 'no-cors',
@@ -703,7 +787,35 @@ function doPost(e) {
           body: JSON.stringify({ action: 'set_period', period: periodObj || null })
         });
         return true;
-      } catch (e) {
+      } catch (e2) {
+        return false;
+      }
+    }
+
+    async function pushMemberToCloud(name, gender) {
+      const url = getSyncUrl();
+      if (!url || !name) return false;
+      const payload = JSON.stringify({ action: 'upsert_member', name, gender: gender === 'F' ? 'F' : 'M' });
+      try {
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: payload
+        });
+        if (resp && resp.ok) {
+          const data = await resp.json().catch(() => null);
+          return !data || data.ok !== false;
+        }
+      } catch (e) {}
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: payload
+        });
+        return true;
+      } catch (e2) {
         return false;
       }
     }
@@ -712,15 +824,27 @@ function doPost(e) {
       const url = getSyncUrl();
       if (!url) return false;
       const periodKey = getActivePeriodKey();
+      const payload = JSON.stringify({ action, periodKey, entry: { ...entry, gender, periodKey } });
+      try {
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: payload
+        });
+        if (resp && resp.ok) {
+          const data = await resp.json().catch(() => null);
+          return !data || data.ok !== false;
+        }
+      } catch (e) {}
       try {
         await fetch(url, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action, periodKey, entry: { ...entry, gender, periodKey } })
+          body: payload
         });
         return true;
-      } catch (e) {
+      } catch (e2) {
         return false;
       }
     }
@@ -729,15 +853,27 @@ function doPost(e) {
       const url = getSyncUrl();
       if (!url) return false;
       const periodKey = getActivePeriodKey();
+      const payload = JSON.stringify({ action: 'delete', periodKey, id });
+      try {
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: payload
+        });
+        if (resp && resp.ok) {
+          const data = await resp.json().catch(() => null);
+          return !data || data.ok !== false;
+        }
+      } catch (e) {}
       try {
         await fetch(url, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'delete', periodKey, id })
+          body: payload
         });
         return true;
-      } catch (e) {
+      } catch (e2) {
         return false;
       }
     }
@@ -792,9 +928,22 @@ function doPost(e) {
           }
         });
 
-        // Force-replace local submissions with cloud truth so deletions & cross-device updates always match
+        // Force-replace local submissions with cloud truth so all 3+ users stay grouped identically across devices
         const cloudList = Array.from(map.values());
         localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(cloudList));
+        // Merge INITIAL_MEMBERS, local members, and cloud _Members genders
+        const mergedMembersMap = new Map();
+        INITIAL_MEMBERS.forEach(m => mergedMembersMap.set(m.name, { ...m }));
+        members.forEach(m => mergedMembersMap.set(m.name, { ...m }));
+        if (data && data.members && typeof data.members === 'object') {
+          Object.entries(data.members).forEach(([mName, mGender]) => {
+            const cleanName = String(mName || '').trim();
+            if (cleanName) {
+              mergedMembersMap.set(cleanName, { name: cleanName, gender: mGender === 'F' ? 'F' : 'M' });
+            }
+          });
+        }
+        members = Array.from(mergedMembersMap.values());
         saveMembers();
         renderDatalist();
         renderActiveUserBox();
@@ -1162,7 +1311,7 @@ function doPost(e) {
       showStatus('ลบข้อมูลเรียบร้อยแล้ว — ระบบประมวลผลสถิติใหม่ให้ทันที');
     }
 
-    function savePeriodWithPin() {
+    async function savePeriodWithPin() {
       const savedDefault = (localStorage.getItem(DEFAULT_USER_KEY) || '').trim();
       if (savedDefault !== 'แด๊ก' || selectedUser !== 'แด๊ก') {
         showAdminOnlyPopup();
@@ -1190,12 +1339,13 @@ function doPost(e) {
       }
       const periodObj = { start, end };
       localStorage.setItem(PERIOD_KEY, JSON.stringify(periodObj));
-      pushPeriodToCloud(periodObj);
+      const synced = await pushPeriodToCloud(periodObj);
       document.getElementById('periodPinInput').value = '';
-      msgEl.textContent = '✅ บันทึกช่วงระยะเวลาและซิงค์ไปชีตกลางแล้ว';
-      msgEl.className = 'text-[11px] text-emerald-400';
+      msgEl.textContent = synced ? '✅ บันทึกช่วงระยะเวลาและซิงค์ไปชีตกลางแล้ว' : '⚠️ บันทึกในเครื่องแล้ว แต่ส่งไปชีตกลางไม่สำเร็จ';
+      msgEl.className = synced ? 'text-[11px] text-emerald-400' : 'text-[11px] text-amber-300';
       updatePeriodBanner();
-      showStatus(`กำหนดช่วงระยะเวลา ${formatThaiDateShort(start)} – ${formatThaiDateShort(end)} เรียบร้อยแล้ว (ซิงค์ไปชีตกลางแล้ว)`);
+      setTimeout(() => syncFromCloud(false), 1200);
+      showStatus(`กำหนดช่วงระยะเวลา ${formatThaiDateShort(start)} – ${formatThaiDateShort(end)} เรียบร้อยแล้ว`);
     }
 
     function clearPeriodWithPin() {
@@ -1616,6 +1766,7 @@ function doPost(e) {
         existing.gender = gender;
         saveMembers();
       }
+      pushMemberToCloud(val, gender);
       selectedUser = val;
       input.value = '';
       isMemberSelectExpanded = false;

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Med 8 KKU v40 - Shortcut ส่งข้อมูลการออกกำลังกาย</title>
+  <title>Med 8 KKU v41 - Shortcut ส่งข้อมูลการออกกำลังกาย</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -928,9 +928,23 @@ function doPost(e) {
           }
         });
 
-        // Force-replace local submissions with cloud truth so all 3+ users stay grouped identically across devices
+        // Merge cloud entries with local entries so data never disappears on refresh if cloud is temporarily empty
         const cloudList = Array.from(map.values());
-        localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(cloudList));
+        const localExisting = getSubmissions();
+        let finalList = cloudList;
+        if (cloudList.length === 0 && localExisting.length > 0) {
+          finalList = localExisting;
+          if (statusEl) statusEl.textContent = `ชีตกลางยังไม่ส่งข้อมูลกลับ (คงข้อมูลในเครื่องไว้ ${localExisting.length} รายการ)`;
+        } else {
+          const mergedById = new Map();
+          cloudList.forEach(item => mergedById.set(String(item.id), item));
+          localExisting.forEach(item => {
+            const k = String(item.id);
+            if (!mergedById.has(k)) mergedById.set(k, item);
+          });
+          finalList = Array.from(mergedById.values());
+          localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(finalList));
+        }
         // Merge INITIAL_MEMBERS, local members, and cloud _Members genders
         const mergedMembersMap = new Map();
         INITIAL_MEMBERS.forEach(m => mergedMembersMap.set(m.name, { ...m }));
@@ -948,8 +962,10 @@ function doPost(e) {
         renderDatalist();
         renderActiveUserBox();
         updateSavedCount();
-        if (statusEl) statusEl.textContent = `ซิงค์ชีตกลางแล้ว (${cloudList.length} รายการ)`;
-        if (notify) showStatus(`ดึงข้อมูลจากชีตกลางเป็นหลักเรียบร้อย — ${cloudList.length} รายการ`);
+        const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const uniqueUsers = new Set(finalList.map(x => x && x.user).filter(Boolean)).size;
+        if (statusEl) statusEl.textContent = `ซิงค์ล่าสุด ${nowTime} • ชีตกลาง ${cloudList.length} / รวม ${finalList.length} รายการ (${uniqueUsers} คน)`;
+        if (notify) showStatus(`ซิงค์เรียบร้อย — ชีตกลาง ${cloudList.length} รายการ (รวมในเครื่อง ${finalList.length} รายการ, ${uniqueUsers} คน)`);
       } catch (e) {
         if (statusEl) statusEl.textContent = 'ซิงค์ไม่สำเร็จ (ตรวจสอบสิทธิ์ Anyone ใน Web App)';
         if (notify) showStatus('ดึงข้อมูลจากชีตกลางไม่สำเร็จ — ตรวจสอบการ Deploy Web App เป็น Anyone', true);

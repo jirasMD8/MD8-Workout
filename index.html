@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Med 8 KKU v42 - Shortcut ส่งข้อมูลการออกกำลังกาย</title>
+  <title>Med 8 KKU v43 - Shortcut ส่งข้อมูลการออกกำลังกาย</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -898,10 +898,10 @@ function doPost(e) {
               start: data.period.start || '',
               end: data.period.end || ''
             }));
-          } else {
-            localStorage.removeItem(PERIOD_KEY);
           }
           updatePeriodBanner();
+        } else if (statusEl) {
+          statusEl.textContent = 'คำเตือน: ชีตกลางไม่ได้ส่งค่า period กลับมา';
         }
 
         const remoteEntries = Array.isArray(data?.entries) ? data.entries : [];
@@ -1032,8 +1032,8 @@ function doPost(e) {
         if (item.kcal && item.kcal > 0) userStats[item.user].totalKcal += item.kcal;
 
         const act = (item.activity || '').toLowerCase();
-        const isRunOrWalk = /วิ่ง|เดิน|run|walk|treadmill/.test(act);
-        if (isRunOrWalk && item.distance && item.distance > 0) {
+        const isExcludedDist = /ปั่น|จักรยาน|cycl|bike|ว่าย|swim|เวท|weight|yoga|โยคะ/.test(act);
+        if (!isExcludedDist && item.distance && item.distance > 0) {
           userStats[item.user].runWalkDist += item.distance;
         }
       });

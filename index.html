@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Med 8 KKU v43 - Shortcut ส่งข้อมูลการออกกำลังกาย</title>
+  <title>Med 8 KKU v44 - Shortcut ส่งข้อมูลการออกกำลังกาย</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -26,7 +26,7 @@
           <span id="aiBadgeDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
           <span id="aiBadgeText">AI สแกนรูป</span>
         </button>
-        <button type="button" onclick="toggleSyncSettings()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 transition">
+        <button type="button" id="syncSettingsToggleBtn" onclick="toggleSyncSettings()" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 transition">
           <span id="syncBadgeDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
           <span id="syncBadgeText">ฐานข้อมูลกลาง (Sheets)</span>
         </button>
@@ -441,7 +441,23 @@
       return (localStorage.getItem(SYNC_URL_KEY) || DEFAULT_SYNC_URL).trim();
     }
 
+    function isAdminSyncUser() {
+      return (selectedUser || '').trim() === 'แด๊ก';
+    }
+
+    function updateSyncUiVisibility() {
+      const allow = isAdminSyncUser();
+      const toggleBtn = document.getElementById('syncSettingsToggleBtn');
+      const panel = document.getElementById('syncSettingsPanel');
+      if (toggleBtn) toggleBtn.classList.toggle('hidden', !allow);
+      if (!allow && panel) panel.classList.add('hidden');
+    }
+
     function toggleSyncSettings() {
+      if (!isAdminSyncUser()) {
+        showAdminOnlyPopup();
+        return;
+      }
       const panel = document.getElementById('syncSettingsPanel');
       panel.classList.toggle('hidden');
       if (!panel.classList.contains('hidden')) {
@@ -1714,6 +1730,7 @@ function doPost(e) {
         const toggleRow = document.getElementById('memberSelectToggleRow');
         if (selectBox) selectBox.classList.remove('hidden');
         if (toggleRow) toggleRow.classList.add('hidden');
+        updateSyncUiVisibility();
         return;
       }
 
@@ -1752,6 +1769,7 @@ function doPost(e) {
           toggleRow.classList.toggle('hidden', !savedDefault);
         }
       }
+      updateSyncUiVisibility();
     }
 
     function onSearchInput() {
@@ -2594,6 +2612,7 @@ function doPost(e) {
       updateSavedCount();
       updateAiBadge();
       updateSyncBadge();
+      updateSyncUiVisibility();
       updatePeriodBanner();
       if (getSyncUrl()) {
         syncFromCloud(false);

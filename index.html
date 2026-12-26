@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Med 8 KKU v41 - Shortcut ส่งข้อมูลการออกกำลังกาย</title>
+  <title>Med 8 KKU v42 - Shortcut ส่งข้อมูลการออกกำลังกาย</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1305,11 +1305,13 @@ function doPost(e) {
       if (idx === -1) return;
       all[idx] = { ...all[idx], date: dateVal, activity: activityVal, distance: dist, kcal, time: timeVal || null, pace: paceVal || null, avgHr };
       localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(all));
-      pushEntryToCloud(all[idx], getMemberObj(all[idx].user).gender, 'upsert');
+      pushEntryToCloud(all[idx], getMemberObj(all[idx].user).gender, 'upsert').then(ok => {
+        if (ok) setTimeout(() => syncFromCloud(false), 1000);
+      });
       updateSavedCount();
       closeEditEntryModal();
       openCompareModal('personal');
-      showStatus('แก้ไขข้อมูลเรียบร้อยแล้ว — ระบบประมวลผลสถิติใหม่ให้ทันที');
+      showStatus('แก้ไขข้อมูลเรียบร้อยแล้ว — กำลังซิงค์กับชีตกลาง...');
     }
 
     function deleteEntryWithPin(id) {
@@ -2152,7 +2154,7 @@ function doPost(e) {
       return (h >>> 0).toString(16) + '_' + str.length;
     }
 
-    function submitWorkout() {
+    async function submitWorkout() {
       const distVal = document.getElementById('distInput').value;
       const kcalVal = document.getElementById('kcalInput').value;
       const timeVal = document.getElementById('timeInput').value.trim();
@@ -2226,7 +2228,17 @@ function doPost(e) {
 
       list.push(entry);
       localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(list));
-      pushEntryToCloud(entry, getMemberObj(selectedUser).gender);
+      const submitBtn = document.getElementById('submitBtn');
+      const oldBtnText = submitBtn ? submitBtn.textContent : 'ส่งข้อมูลการออกกำลังกาย';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'กำลังบันทึกขึ้นชีตกลาง...';
+      }
+      const syncedOk = await pushEntryToCloud(entry, getMemberObj(selectedUser).gender);
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = oldBtnText;
+      }
 
       // Reset form
       selectedImageData = null;
@@ -2244,7 +2256,12 @@ function doPost(e) {
       document.getElementById('activityInput').value = '';
       updateSavedCount();
 
-      showStatus(`บันทึกข้อมูลของ "${selectedUser}" (${dateVal}) เรียบร้อยแล้ว!`);
+      if (syncedOk) {
+        showStatus(`✅ บันทึกข้อมูลของ "${selectedUser}" (${dateVal}) และส่งขึ้นชีตกลางเรียบร้อยแล้ว!`);
+        setTimeout(() => syncFromCloud(false), 1200);
+      } else {
+        showStatus(`⚠️ บันทึกในเครื่องแล้ว แต่ส่งขึ้นชีตกลางไม่สำเร็จ (ตรวจสอบสิทธิ์ Anyone ใน Web App)`, true);
+      }
     }
 
     function openCompareModal(tab) {

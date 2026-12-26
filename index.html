@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Med 8 KKU v44 - Shortcut ส่งข้อมูลการออกกำลังกาย</title>
+  <title>Med 8 KKU v45 - Shortcut ส่งข้อมูลการออกกำลังกาย</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -2526,65 +2526,66 @@ function doPost(e) {
             </div>
 
             ${list.length === 0 ? `<p class="text-center text-slate-400 text-xs py-6">ส่งข้อมูลอย่างน้อย 1 รายการเพื่อสร้างกราฟ Infographic</p>` : `
-              <div class="space-y-2.5">
-                <div class="text-xs font-bold text-emerald-300">✅ 1. จำนวนครั้งที่ออกกำลังกาย</div>
-                ${sortedCount.slice(0, 6).map((u, i) => `
-                  <div class="space-y-1">
-                    <div class="flex items-center justify-between text-xs">
-                      <div class="flex items-center gap-2">${renderAvatarHtml(u.name, 'w-6 h-6 text-[10px]')}<span class="text-white font-medium">${i + 1}. ${u.name}</span></div>
-                      <span class="text-emerald-300 font-bold tabular-nums">${u.count} ครั้ง</span>
+              ${(() => {
+                const renderVerticalChart = (titleText, titleColor, items, maxVal, getVal, formatVal, barClass, valTextClass) => {
+                  const topItems = items.slice(0, 8);
+                  return `
+                    <div class="space-y-2.5 pt-2 border-t border-slate-700/70 first:pt-0 first:border-t-0">
+                      <div class="text-xs font-bold ${titleColor}">${titleText}</div>
+                      <div class="overflow-x-auto pb-2">
+                        <div class="inline-flex items-end gap-3.5 sm:gap-5 px-2 pt-3 min-w-full justify-start sm:justify-around">
+                          ${topItems.map((u, i) => {
+                            const rawVal = getVal(u);
+                            const barHeightPx = Math.max(20, Math.round((rawVal / Math.max(1, maxVal)) * 130));
+                            return `
+                              <div class="flex flex-col items-center shrink-0 w-[68px] sm:w-[76px]">
+                                <!-- Avatar + Name above the bar -->
+                                <div class="flex flex-col items-center mb-1.5 w-full">
+                                  <div class="relative">
+                                    ${renderAvatarHtml(u.name, 'w-9 h-9 text-xs ring-2 ring-slate-900 shadow-md')}
+                                    <span class="absolute -top-1 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-slate-900 border border-slate-600 text-[9px] font-bold text-slate-200 flex items-center justify-center leading-none">#${i + 1}</span>
+                                  </div>
+                                  <div class="mt-1 text-[11px] font-semibold text-white text-center truncate w-full leading-tight" title="${u.name}">${u.name}</div>
+                                </div>
+                                <!-- Stat label sitting cleanly right on top of the bar -->
+                                <div class="text-[10px] font-bold ${valTextClass} tabular-nums text-center whitespace-nowrap mb-1 leading-tight">${formatVal(u)}</div>
+                                <!-- Vertical bar track -->
+                                <div class="w-9 sm:w-10 rounded-t-xl ${barClass} shadow-lg transition-all duration-300 border border-white/15 flex items-start justify-center pt-1.5" style="height:${barHeightPx}px">
+                                </div>
+                                <!-- Baseline -->
+                                <div class="w-full h-0.5 bg-slate-600/80 rounded-full"></div>
+                              </div>
+                            `;
+                          }).join('')}
+                        </div>
+                      </div>
                     </div>
-                    <div class="w-full h-2.5 bg-slate-950/70 rounded-full overflow-hidden">
-                      <div class="h-full rounded-full bg-emerald-400" style="width:${Math.max(4, (u.count / maxCount) * 100)}%"></div>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
+                  `;
+                };
 
-              <div class="space-y-2.5 pt-2 border-t border-slate-700/70">
-                <div class="text-xs font-bold text-teal-300">⏱️ 2. เวลาในการออกกำลังกายรวม</div>
-                ${sortedTime.slice(0, 6).map((u, i) => `
-                  <div class="space-y-1">
-                    <div class="flex items-center justify-between text-xs">
-                      <div class="flex items-center gap-2">${renderAvatarHtml(u.name, 'w-6 h-6 text-[10px]')}<span class="text-white font-medium">${i + 1}. ${u.name}</span></div>
-                      <span class="text-teal-300 font-bold tabular-nums">${formatMinutesToHrMin(u.totalMins)}</span>
-                    </div>
-                    <div class="w-full h-2.5 bg-slate-950/70 rounded-full overflow-hidden">
-                      <div class="h-full rounded-full bg-teal-400" style="width:${Math.max(4, (u.totalMins / maxTime) * 100)}%"></div>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-
-              <div class="space-y-2.5 pt-2 border-t border-slate-700/70">
-                <div class="text-xs font-bold text-amber-300">🔥 3. แคลอรี่สะสม (kcal)</div>
-                ${sortedKcal.slice(0, 6).map((u, i) => `
-                  <div class="space-y-1">
-                    <div class="flex items-center justify-between text-xs">
-                      <div class="flex items-center gap-2">${renderAvatarHtml(u.name, 'w-6 h-6 text-[10px]')}<span class="text-white font-medium">${i + 1}. ${u.name}</span></div>
-                      <span class="text-amber-300 font-bold tabular-nums">${u.kcal.toLocaleString()} kcal</span>
-                    </div>
-                    <div class="w-full h-2.5 bg-slate-950/70 rounded-full overflow-hidden">
-                      <div class="h-full rounded-full bg-amber-400" style="width:${Math.max(4, (u.kcal / maxKcal) * 100)}%"></div>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-
-              <div class="space-y-2.5 pt-2 border-t border-slate-700/70">
-                <div class="text-xs font-bold text-sky-300">🏃 4. ระยะทางสะสม (กม.)</div>
-                ${sortedDist.slice(0, 6).map((u, i) => `
-                  <div class="space-y-1">
-                    <div class="flex items-center justify-between text-xs">
-                      <div class="flex items-center gap-2">${renderAvatarHtml(u.name, 'w-6 h-6 text-[10px]')}<span class="text-white font-medium">${i + 1}. ${u.name}</span></div>
-                      <span class="text-sky-300 font-bold tabular-nums">${u.dist.toFixed(2)} กม.</span>
-                    </div>
-                    <div class="w-full h-2.5 bg-slate-950/70 rounded-full overflow-hidden">
-                      <div class="h-full rounded-full bg-sky-400" style="width:${Math.max(4, (u.dist / maxDist) * 100)}%"></div>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
+                return [
+                  renderVerticalChart(
+                    '✅ 1. จำนวนครั้งที่ออกกำลังกาย', 'text-emerald-300',
+                    sortedCount, maxCount, u => u.count, u => `${u.count} ครั้ง`,
+                    'bg-gradient-to-t from-emerald-600 via-emerald-400 to-emerald-300', 'text-emerald-200'
+                  ),
+                  renderVerticalChart(
+                    '⏱️ 2. เวลาในการออกกำลังกายรวม', 'text-teal-300',
+                    sortedTime, maxTime, u => u.totalMins, u => formatMinutesToHrMin(u.totalMins),
+                    'bg-gradient-to-t from-teal-600 via-teal-400 to-teal-300', 'text-teal-200'
+                  ),
+                  renderVerticalChart(
+                    '🔥 3. แคลอรี่สะสม (kcal)', 'text-amber-300',
+                    sortedKcal, maxKcal, u => u.kcal, u => `${u.kcal.toLocaleString()}`,
+                    'bg-gradient-to-t from-amber-600 via-amber-400 to-amber-300', 'text-amber-200'
+                  ),
+                  renderVerticalChart(
+                    '🏃 4. ระยะทางสะสม (กม.)', 'text-sky-300',
+                    sortedDist, maxDist, u => u.dist, u => `${u.dist.toFixed(2)} กม.`,
+                    'bg-gradient-to-t from-sky-600 via-sky-400 to-sky-300', 'text-sky-200'
+                  )
+                ].join('');
+              })()}
             `}
           </div>
           <div class="flex justify-end">

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Med 8 KKU v49 - ส่งข้อมูลการออกกำลังกาย</title>
+  <title>Med 8 KKU v50 - ส่งข้อมูลการออกกำลังกาย</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -273,7 +273,8 @@
       <div class="space-y-1">
         <label for="activityInput" class="block text-[11px] font-semibold text-slate-300">🏅 กิจกรรม</label>
         <select id="activityInput" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-          <option value="อื่นๆ">อื่นๆ (ค่าเริ่มต้น)</option>
+          <option value="" selected>ระบุกิจกรรม</option>
+          <option value="อื่นๆ">อื่นๆ</option>
           <option value="วิ่ง">วิ่ง</option>
           <option value="เดิน">เดิน</option>
           <option value="ปั่นจักรยาน">ปั่นจักรยาน</option>
@@ -2323,7 +2324,7 @@ function doPost(e) {
 
     function normalizeActivityOption(raw) {
       const s = String(raw || '').toLowerCase();
-      if (!s) return 'อื่นๆ';
+      if (!s) return '';
       if (/เดิน|walk/.test(s)) return 'เดิน';
       if (/วิ่ง|run|treadmill/.test(s)) return 'วิ่ง';
       if (/ปั่น|จักรยาน|cycl|bike/.test(s)) return 'ปั่นจักรยาน';
@@ -2536,7 +2537,7 @@ function doPost(e) {
       const paceVal = document.getElementById('paceInput').value.trim();
       const hrVal = document.getElementById('hrInput').value;
       const dateVal = document.getElementById('dateInput').value || new Date().toISOString().slice(0, 10);
-      const activityVal = document.getElementById('activityInput').value.trim() || 'อื่นๆ';
+      const activityVal = document.getElementById('activityInput').value.trim() || 'กิจกรรมอื่นๆ';
 
       if (!selectedUser) {
         showStatus('กรุณาเลือกหรือเพิ่มชื่อสมาชิกก่อนส่งข้อมูล', true);
@@ -2628,7 +2629,7 @@ function doPost(e) {
       setHMSFromTimeString('');
       document.getElementById('paceInput').value = '';
       document.getElementById('hrInput').value = '';
-      document.getElementById('activityInput').value = 'อื่นๆ';
+      document.getElementById('activityInput').value = '';
       const nowLocal = new Date();
       const todayIso = `${nowLocal.getFullYear()}-${String(nowLocal.getMonth() + 1).padStart(2, '0')}-${String(nowLocal.getDate()).padStart(2, '0')}`;
       document.getElementById('dateInput').value = todayIso;

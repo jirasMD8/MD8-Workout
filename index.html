@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Med 8 KKU v46 - ส่งข้อมูลการออกกำลังกาย</title>
+  <title>Med 8 KKU v47 - ส่งข้อมูลการออกกำลังกาย</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -213,8 +213,8 @@
             ✅ ตกลง & ตั้งเป็นค่าเริ่มต้น
           </button>
         </div>
-        <p id="memberHint" class="text-[11px] text-slate-400 px-0.5">
-          มีสมาชิกทั้งหมด <span id="memberCount">18</span> คน (กรอกชื่อ เลือกเพศ เลือกรูป แล้วกด "ตกลง & ตั้งเป็นค่าเริ่มต้น")
+        <p id="memberHint" class="text-[11px] text-slate-400 px-0.5 text-center">
+          เพิ่ม หรือ เลือกชื่อ เลือกเพศ เลือกรูป แล้วกด "ตกลง &amp; ตั้งเป็นค่าเริ่มต้น"
         </p>
       </div>
     </div>
@@ -1519,7 +1519,7 @@ function doPost(e) {
         opt.value = m.name;
         dl.appendChild(opt);
       });
-      document.getElementById('memberCount').textContent = members.length;
+      const mcEl = document.getElementById('memberCount'); if (mcEl) mcEl.textContent = members.length;
       updateActivePeriodUserCount();
     }
 

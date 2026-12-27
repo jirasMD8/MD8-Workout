@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Med 8 KKU v47 - ส่งข้อมูลการออกกำลังกาย</title>
+  <title>Med 8 KKU v48 - ส่งข้อมูลการออกกำลังกาย</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -253,20 +253,64 @@
       </div>
     </div>
 
-    <!-- Optional Quick Data + Date -->
-    <div class="space-y-2 text-xs">
-      <div class="grid grid-cols-2 gap-3">
-        <input id="distInput" type="number" step="0.01" placeholder="ระยะทาง (กม.) ถ้ามี" class="bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        <input id="kcalInput" type="number" placeholder="แคลอรี่ (kcal) ถ้ามี" class="bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+    <!-- Optional Quick Data + Date (v48 Layout) -->
+    <div class="space-y-2.5 text-xs">
+      <!-- Date full-width banner -->
+      <div class="space-y-1">
+        <label for="dateInput" class="block text-[11px] font-semibold text-slate-300">📅 วัน / เดือน / ปี</label>
+        <input id="dateInput" type="date" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
       </div>
-      <div class="grid grid-cols-2 gap-3">
-        <input id="dateInput" type="date" class="bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        <input id="activityInput" type="text" placeholder="กิจกรรม (เช่น วิ่ง/เดิน/เวท)" class="bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+
+      <!-- Activity dropdown full-width banner -->
+      <div class="space-y-1">
+        <label for="activityInput" class="block text-[11px] font-semibold text-slate-300">🏅 กิจกรรม</label>
+        <select id="activityInput" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <option value="อื่นๆ">อื่นๆ (ค่าเริ่มต้น)</option>
+          <option value="วิ่ง">วิ่ง</option>
+          <option value="เดิน">เดิน</option>
+          <option value="ปั่นจักรยาน">ปั่นจักรยาน</option>
+          <option value="ว่ายน้ำ">ว่ายน้ำ</option>
+          <option value="เวทเทรนนิ่ง/เคตเทิลเบล">เวทเทรนนิ่ง / เคตเทิลเบล</option>
+          <option value="โยคะ/พิลาทิส/ยืดเหยียด">โยคะ / พิลาทิส / ยืดเหยียด</option>
+        </select>
       </div>
-      <div class="grid grid-cols-3 gap-2">
-        <input id="timeInput" type="text" placeholder="เวลา (เช่น 57:02)" class="bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        <input id="paceInput" type="text" placeholder="Pace (เช่น 9:57)" class="bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        <input id="hrInput" type="number" placeholder="HR เฉลี่ย (bpm)" class="bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+
+      <!-- Distance & Calories row -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="space-y-1">
+          <label for="distInput" class="block text-[11px] font-semibold text-sky-300">🏃 ระยะทาง (กม.)</label>
+          <input id="distInput" type="number" step="0.01" placeholder="เช่น 5.20" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div class="space-y-1">
+          <label for="kcalInput" class="block text-[11px] font-semibold text-amber-300">🔥 แคลอรี่ (kcal)</label>
+          <input id="kcalInput" type="number" placeholder="เช่น 320" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+      </div>
+
+      <!-- Time banner: Hours / Minutes / Seconds -->
+      <div class="bg-slate-800/70 border border-teal-500/35 rounded-xl p-2.5 space-y-1.5">
+        <div class="text-[11px] font-semibold text-teal-300">⏱️ เวลาออกกำลังกาย</div>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="space-y-0.5">
+            <label for="timeHrInput" class="block text-[10px] text-center text-slate-400">ชั่วโมง</label>
+            <input id="timeHrInput" type="number" min="0" max="23" placeholder="0" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-center text-sm font-bold text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-teal-500 tabular-nums" />
+          </div>
+          <div class="space-y-0.5">
+            <label for="timeMinInput" class="block text-[10px] text-center text-slate-400">นาที</label>
+            <input id="timeMinInput" type="number" min="0" max="59" placeholder="00" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-center text-sm font-bold text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-teal-500 tabular-nums" />
+          </div>
+          <div class="space-y-0.5">
+            <label for="timeSecInput" class="block text-[10px] text-center text-slate-400">วินาที</label>
+            <input id="timeSecInput" type="number" min="0" max="59" placeholder="00" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-center text-sm font-bold text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-teal-500 tabular-nums" />
+          </div>
+        </div>
+        <input id="timeInput" type="hidden" />
+      </div>
+
+      <!-- Pace & HR row -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <input id="paceInput" type="text" placeholder="Pace (เช่น 9:57)" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <input id="hrInput" type="number" placeholder="HR เฉลี่ย (bpm)" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
       </div>
     </div>
 
@@ -358,6 +402,35 @@
       <div class="flex gap-2 pt-1">
         <button type="button" onclick="clearPeriodWithPin()" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-rose-600/80 border border-slate-700 text-slate-200 font-medium transition">ล้างช่วงเวลา</button>
         <button type="button" onclick="savePeriodWithPin()" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition">ยืนยันบันทึก</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Success & Encouragement Popup Modal (10s auto-close) -->
+  <div id="encouragementModal" class="hidden fixed inset-0 z-[80] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-gradient-to-br from-emerald-950 via-slate-900 to-indigo-950 border-2 border-emerald-400/70 rounded-3xl shadow-2xl p-6 text-center space-y-4">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-emerald-500/20 border border-emerald-400/60 text-3xl animate-bounce">
+        🎉
+      </div>
+      <div class="space-y-1">
+        <div class="text-base font-extrabold text-emerald-300">บันทึกข้อมูลเรียบร้อยแล้ว!</div>
+        <div id="encourageSavedMsg" class="text-xs text-slate-200 leading-relaxed"></div>
+      </div>
+      <div class="bg-gradient-to-r from-amber-500/20 via-emerald-500/20 to-sky-500/20 border border-amber-400/50 rounded-2xl p-4 shadow-inner space-y-1.5">
+        <div id="encourageCategoryBadge" class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/50 text-[10px] font-bold text-amber-200"></div>
+        <div id="encourageQuoteText" class="text-base sm:text-lg font-extrabold text-white leading-snug"></div>
+      </div>
+      <div class="space-y-2 pt-1">
+        <div class="text-[11px] text-slate-300 tabular-nums">
+          กลับสู่หน้าหลักอัตโนมัติใน <span id="encourageCountdown" class="font-extrabold text-amber-300">10</span> วินาที
+        </div>
+        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+          <div id="encourageProgressBar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-300 to-sky-400 transition-all duration-1000 ease-linear" style="width:100%"></div>
+        </div>
+        <button type="button" onclick="closeEncouragementModal()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow transition">
+          กลับหน้าหลักทันที
+        </button>
       </div>
     </div>
   </div>
@@ -2029,6 +2102,232 @@ function doPost(e) {
       return JSON.parse(cleaned);
     }
 
+
+    const ENCOURAGE_QUOTES = {
+      walking: [
+        'ก้าวเล็ก ๆ แต่สม่ำเสมอ ยอดเยี่ยมมากครับ! 🚶‍♂️',
+        'เดินเก็บแต้มสวย ๆ หัวใจยิ้มแล้ววันนี้ 💚',
+        'ไม่ต้องรีบ แค่ไม่หยุดเดินก็ชนะแล้ว ✨',
+        'ครบก้าวตามเป้า เก่งมากครับ/ค่ะ 👏',
+        'เดินชิล ๆ แต่เบิร์นจริง ๆ สุดยอด! 🔥',
+        'ย่างเรื่อย ๆ บ่เมื่อยบ่เซา สุขภาพดีคักเด้อ! 😄',
+        'เยื้องย่างสง่างาม ปานพระเอกเดินออกโรงจริง ๆ จ้า 🌟',
+        'ก้าวย่างมั่นคงดุจขุนเขา สะสมพลังวัตรได้อย่างยอดเยี่ยม ⛰️',
+        'เดินเรื่อย ๆ ไม่เหนื่อยไม่ท้อ เหมือนเดินเล่นริมคันนา สุขภาพดีแท้! 🌾',
+        'เดินคุมจังหวะได้ยอดเยี่ยมครับ เก็บระยะอย่างมีวินัย ไร้ความกดดัน! 🏅'
+      ],
+      running: [
+        'รอบขาสวยมาก พริ้วเลยวันนี้! 🏃‍♂️💨',
+        'จังหวะการวิ่งเนียนกริบ ไม่มีแผ่ว ⚡',
+        'เก็บระยะสวย ๆ ปอดแข็งแรงขึ้นอีกขั้น 🫁',
+        'คุมโซนได้ดีมาก วินัยเป๊ะสุด ๆ 🎯',
+        'วิ่งจบแบบหล่อ ๆ/สวย ๆ ปรบมือให้ครับ 👏',
+        'แล่นไวปานพายุ บ่มีแผ่วเลยมื้อนี้! 🌪️',
+        'วิ่งพริ้วดุจสายลม ชื่นชมจากใจแม่ยกเลยจ้า 💖',
+        'วิชาตัวเบาล้ำลึก ร่องรอยไร้เงาในยุทธภพ! 🥋',
+        'วิ่งพริ้วไม่มีสะดุด เสียงเพลงขึ้นเมื่อไหร่ขาก็ก้าวตามจังหวะ! 🎶',
+        'สับขาเข้าเส้นชัยไปอย่างงดงามครับท่านผู้ชม ฟอร์มร้อนแรงทะลุปรอท! 🔥'
+      ],
+      cycling: [
+        'รอบขาไม่มีตก ปั่นลื่นปรี๊ดเลย! 🚴‍♂️',
+        'ระยะทางโหดมาก น่องเหล็กตัวจริง 💪',
+        'ต้านลมได้ดีเยี่ยม ใจสู้เกินร้อยครับ 💨',
+        'เก็บวัตต์เก็บกิโลสวย ๆ ยอดเยี่ยม! 📈',
+        'ปั่นเพลิน ๆ ได้ทั้งวิวทั้งความฟิต 🌄',
+        'ถีบคักถีบแน แฮงดีคักน่องเหล็กตัวจริง! 🔥',
+        'ปั่นสวยสง่า ชวนให้แตรวงต้องเป่าถวาย 🎺',
+        'ทะยานไปข้างหน้าดุจอาชาศึก ลมปราณไม่มีขาดตอน 🐎',
+        'ปั่นดีไม่มีตก เหมือนเครื่องดีเซลเทอร์โบ บิดไม่มีแผ่ว! 🏎️',
+        'รอบขาเนียนกริบ ฉีกหนีกลุ่มนำขึ้นมาอย่างเหนือชั้นครับวันนี้! 🏆'
+      ],
+      swimming: [
+        'แหวกว่ายพริ้วไหว เหมือนปลาทองติดเทอร์โบ! 🏊‍♂️',
+        'ถนอมข้อต่อแถมได้ครบทุกส่วน เก่งมากครับ 💙',
+        'จังหวะหายใจเป๊ะ สโตรกสวยมาก 🌊',
+        'ครบระยะในสระแล้ว สดชื่นแทนเลย 💦',
+        'ฟิตทั้งปอดทั้งไหล่ สุดยอดจริง ๆ! 💪',
+        'ลอยน้ำพริ้วปานปลาค่อ ใจเย็นแฮงดีคัก! 🐟',
+        'แหวกว่ายงดงาม ปานมัจฉาเล่นน้ำในสระหลวง ✨',
+        'เชี่ยวชาญวารียิ่งนัก พลังกายและวารีผสานเป็นหนึ่งเดียว! 🌊',
+        'แหวกว่ายสบายใจ ปลาในบึงยังต้องหลีกทางให้! 😄',
+        'สโตรกเฉียบขาด แตะขอบสระทำเวลาได้อย่างน่าประทับใจครับ! ⏱️'
+      ],
+      strength: [
+        'กล้ามเนื้อร้องไห้ด้วยความดีใจแล้ว! 💪',
+        'ฟอร์มเป๊ะ แรงดี ไม่มีตกเลยครับ 🔥',
+        'ยกครบเซต จบครบยก วินัยสุดยอด 🎯',
+        'แข็งแกร่งขึ้นทุกวันจริง ๆ สายเหล็ก! 🏋️',
+        'คืนนี้หลับสบาย กล้ามเนื้อกำลังซ่อมแซมแล้ว 😴',
+        'ยกหนักปานได๋กะบ่หวั่น กล้ามขึ้นเป็นมัด ๆ เลยเด้อ! 💥',
+        'แข็งแกร่งเหลือหลาย แม่ยกเห็นแล้วใจละลายเลยครับ 💖',
+        'พลังคชสารเต็มเปี่ยม ฝึกฝนร่างกายจนแกร่งดุจเหล็กกล้า! 🐘',
+        'ใจถึงพึ่งได้ ยกหนักแค่ไหนก็ไม่หวั่น ของแท้เมืองทุ่ง! 🏆',
+        'โชว์พลังกล้ามเนื้อแบบเต็มพิกัด ฟอร์มแน่นปึกครบทุกเซตครับ! 💯'
+      ],
+      flexibility: [
+        'ลมหายใจนิ่ง ตัวอ่อนพริ้วสวยมากครับ 🧘',
+        'คลายเส้นได้ตรงจุด ร่างกายขอบคุณแล้ว 💚',
+        'เติมความยืดหยุ่นให้ร่างกาย ชื่นชมครับ ✨',
+        'แกนกลางแข็งแรง ทรงตัวดีเยี่ยม! 🌟',
+        'สงบทั้งกายทั้งใจ จบคลาสแบบฟิน ๆ 😌',
+        'ดัดโตอ่อนพริ้ว คลายเส้นสบายโตคักเนาะ 😄',
+        'อ่อนช้อยงดงาม ทุกท่วงท่าชวนให้หลงใหลจริง ๆ +++',
+        'ปรับสมดุลหยินหยาง ทะลวงจุดลมปราณได้สมบูรณ์แบบ! ☯️',
+        'ดัดตัวอ่อนช้อย ยิ้มรับลมเย็น ๆ สบายกายสบายใจแท้หนอ 🍃',
+        'คุมสมดุลและจังหวะหายใจได้สมบูรณ์แบบ ระดับตำราเรียนครับ! 📚'
+      ],
+      general: [
+        'เก่งมากครับ/ค่ะ เก็บแต้มได้อีกหนึ่งวันแล้ว! 🎉',
+        'วินัยดีมากเลย วันนี้ทำได้ดีจริง ๆ 👏',
+        'ไม่ว่าจะเป็นกิจกรรมไหน แค่เริ่มและทำต่อก็ชนะแล้ว 🏆',
+        'ภูมิใจแทนเลย ร่างกายยิ้มรับผลวันนี้แล้ว 😊',
+        'ไปต่อได้สวยมาก พักผ่อนให้เต็มที่นะ 💚',
+        'คักหลายเด้อ บ่ว่าสิเฮ็ดหยังกะสุดยอด! 🔥',
+        'เก่งแท้บ่มีถอย มื้อนี้เอาไปเต็มสิบ 💯',
+        'วินัยดีคัก ภูมิใจนำหลายเด้อพี่น้อง 🙌',
+        'แฮงดีบ่ตกเลย สุดยอดสายลุย ⚡',
+        'มื้อแลงพักผ่อนให้สบาย มื้ออื่นเอาอีก! 🌙',
+        'แหม... สง่างามทุกท่วงท่า แม่ยกขอปรบมือให้ริ้ว ๆ จ้า 👏',
+        'ยกพวงมาลัยให้หมดหน้าตักเลยครับ ส่งผลมาชื่นใจจริงๆ 💐',
+        'งามซึ้งเหลือเกิน สมเป็นขวัญใจมหาชนประจำกลุ่ม 💖',
+        'ฤทธิ์เดชเหลือร้าย วันนี้ไม่มีแผ่วเลยนะจ๊ะ 🔥',
+        'ขอบคุณมิตรรักแฟนเพลงที่มาร่วมสร้างสีสันให้กลุ่มครับ 🎶',
+        'วิทยายุทธ์ล้ำลึกยิ่งนัก ไม่ว่ากระบวนท่าใดก็ไร้เทียมทาน! 🥋',
+        'พลังปราณเปี่ยมล้น ทะลุขีดจำกัดของวันนี้อีกขั้น ✨',
+        'คารวะท่านจอมยุทธ์หนึ่งจอก ฝึกฝนไม่เคยย่อท้อ 🍵',
+        'ลมปราณไม่ขาดตอน น่านับถือ ๆ สมเป็นศิษย์เอก 🌟',
+        'พักฟื้นลมปราณให้ดี พรุ่งนี้ค่อยประลองกันใหม่! ⚔️',
+        'ใจถึงพึ่งได้ ของแท้แน่นอนไม่เคยทำให้ผิดหวัง! 💪',
+        'แรงดีไม่มีตก เหมือนเครื่องดีเซลเทอร์โบติดเครื่อง 🏎️',
+        'เหนื่อยหน่อยแต่ก็คุ้ม กลับบ้านนอนยิ้มได้เลย 😊',
+        'สู้ไม่ถอย สมเป็นตัวจริงเสียงจริงของกลุ่ม 🏆',
+        'ส่งใจไปเชียร์อยู่ข้างเวทีเลยเด้อ เก่งมาก! 📣',
+        'โอ้โห... ฟอร์มร้อนแรงทะลุปรอท ปิดจ๊อบสวยงามครับ! 🔥',
+        'รักษามาตรฐานได้อย่างเหนียวแน่น สมราคาตัวเต็งประจำสัปดาห์ 📈',
+        'คุมเกมอยู่หมัดตั้งแต่ต้นจนจบ ไม่มีแผ่วแม้แต่นาทีเดียว 🎯',
+        'โชว์ฟอร์มได้สมบูรณ์แบบ ไร้ที่ติครับท่านผู้ชม! 🌟',
+        'เตรียมขึ้นเข็มขัดแชมป์ประจำวันนี้ได้เลยครับ! 🥇'
+      ]
+    };
+
+    function getEncouragementQuote(activityLabel) {
+      const act = String(activityLabel || '').trim();
+      let pool = [];
+      let badge = '✨ กำลังใจรวม Med 8 KKU';
+      if (act === 'เดิน') {
+        pool = [...ENCOURAGE_QUOTES.walking, ...ENCOURAGE_QUOTES.general];
+        badge = '🚶 หมวดเดิน + กำลังใจรวม';
+      } else if (act === 'วิ่ง') {
+        pool = [...ENCOURAGE_QUOTES.running, ...ENCOURAGE_QUOTES.general];
+        badge = '🏃 หมวดวิ่ง + กำลังใจรวม';
+      } else if (act === 'ปั่นจักรยาน') {
+        pool = [...ENCOURAGE_QUOTES.cycling, ...ENCOURAGE_QUOTES.general];
+        badge = '🚴 หมวดปั่นจักรยาน + กำลังใจรวม';
+      } else if (act === 'ว่ายน้ำ') {
+        pool = [...ENCOURAGE_QUOTES.swimming, ...ENCOURAGE_QUOTES.general];
+        badge = '🏊 หมวดว่ายน้ำ + กำลังใจรวม';
+      } else if (act.includes('เวท') || act.includes('เคตเทิล')) {
+        pool = [...ENCOURAGE_QUOTES.strength, ...ENCOURAGE_QUOTES.general];
+        badge = '🏋️ หมวดเวทเทรนนิ่ง/เคตเทิลเบล + กำลังใจรวม';
+      } else if (act.includes('โยคะ') || act.includes('พิลาทิส') || act.includes('ยืดเหยียด')) {
+        pool = [...ENCOURAGE_QUOTES.flexibility, ...ENCOURAGE_QUOTES.general];
+        badge = '🧘 หมวดโยคะ/พิลาทิส/ยืดเหยียด + กำลังใจรวม';
+      } else {
+        pool = [...ENCOURAGE_QUOTES.general];
+        badge = '🌟 กำลังใจรวม Med 8 KKU';
+      }
+      const quote = pool[Math.floor(Math.random() * pool.length)];
+      return { quote, badge };
+    }
+
+    let encourageTimer = null;
+    function showEncouragementModal(savedMsg, activityLabel) {
+      const modal = document.getElementById('encouragementModal');
+      const msgEl = document.getElementById('encourageSavedMsg');
+      const badgeEl = document.getElementById('encourageCategoryBadge');
+      const quoteEl = document.getElementById('encourageQuoteText');
+      const countEl = document.getElementById('encourageCountdown');
+      const barEl = document.getElementById('encourageProgressBar');
+      if (!modal) return;
+
+      const { quote, badge } = getEncouragementQuote(activityLabel);
+      msgEl.textContent = savedMsg;
+      badgeEl.textContent = badge;
+      quoteEl.textContent = `“${quote}”`;
+
+      let left = 10;
+      countEl.textContent = String(left);
+      barEl.style.width = '100%';
+      modal.classList.remove('hidden');
+
+      if (encourageTimer) clearInterval(encourageTimer);
+      encourageTimer = setInterval(() => {
+        left -= 1;
+        if (left <= 0) {
+          closeEncouragementModal();
+          return;
+        }
+        countEl.textContent = String(left);
+        barEl.style.width = `${(left / 10) * 100}%`;
+      }, 1000);
+    }
+
+    function closeEncouragementModal() {
+      if (encourageTimer) {
+        clearInterval(encourageTimer);
+        encourageTimer = null;
+      }
+      const modal = document.getElementById('encouragementModal');
+      if (modal) modal.classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function buildTimeStringFromHMS() {
+      const h = parseInt(document.getElementById('timeHrInput')?.value || '0', 10) || 0;
+      const m = parseInt(document.getElementById('timeMinInput')?.value || '0', 10) || 0;
+      const s = parseInt(document.getElementById('timeSecInput')?.value || '0', 10) || 0;
+      if (h === 0 && m === 0 && s === 0) return '';
+      if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function setHMSFromTimeString(timeStr) {
+      const hEl = document.getElementById('timeHrInput');
+      const mEl = document.getElementById('timeMinInput');
+      const sEl = document.getElementById('timeSecInput');
+      const hiddenEl = document.getElementById('timeInput');
+      if (!timeStr) {
+        if (hEl) hEl.value = '';
+        if (mEl) mEl.value = '';
+        if (sEl) sEl.value = '';
+        if (hiddenEl) hiddenEl.value = '';
+        return;
+      }
+      const parts = String(timeStr).trim().split(':').map(n => parseInt(n, 10) || 0);
+      if (parts.length === 3) {
+        if (hEl) hEl.value = parts[0];
+        if (mEl) mEl.value = parts[1];
+        if (sEl) sEl.value = parts[2];
+      } else if (parts.length === 2) {
+        if (hEl) hEl.value = '';
+        if (mEl) mEl.value = parts[0];
+        if (sEl) sEl.value = parts[1];
+      }
+      if (hiddenEl) hiddenEl.value = String(timeStr).trim();
+    }
+
+    function normalizeActivityOption(raw) {
+      const s = String(raw || '').toLowerCase();
+      if (!s) return 'อื่นๆ';
+      if (/เดิน|walk/.test(s)) return 'เดิน';
+      if (/วิ่ง|run|treadmill/.test(s)) return 'วิ่ง';
+      if (/ปั่น|จักรยาน|cycl|bike/.test(s)) return 'ปั่นจักรยาน';
+      if (/ว่าย|swim/.test(s)) return 'ว่ายน้ำ';
+      if (/เวท|เคตเทิล|kettle|strength|weight/.test(s)) return 'เวทเทรนนิ่ง/เคตเทิลเบล';
+      if (/โยคะ|พิลาทิส|ยืด|yoga|pilates|stretch/.test(s)) return 'โยคะ/พิลาทิส/ยืดเหยียด';
+      return 'อื่นๆ';
+    }
+
     function applyExtractedFields(extracted, sourceLabel) {
       let found = [];
       if (extracted.distance !== null && extracted.distance !== undefined && !isNaN(Number(extracted.distance))) {
@@ -2040,7 +2339,7 @@ function doPost(e) {
         found.push(`${parseInt(extracted.kcal, 10)} kcal`);
       }
       if (extracted.time) {
-        document.getElementById('timeInput').value = String(extracted.time).trim();
+        setHMSFromTimeString(String(extracted.time).trim());
         found.push(`เวลา ${String(extracted.time).trim()}`);
       }
       if (extracted.pace) {
@@ -2052,8 +2351,9 @@ function doPost(e) {
         found.push(`HR ${parseInt(extracted.avgHr, 10)} bpm`);
       }
       if (extracted.activity) {
-        document.getElementById('activityInput').value = extracted.activity;
-        found.push(extracted.activity);
+        const mappedAct = normalizeActivityOption(extracted.activity);
+        document.getElementById('activityInput').value = mappedAct;
+        found.push(mappedAct);
       }
       if (extracted.date && /^\d{4}-\d{2}-\d{2}$/.test(extracted.date)) {
         document.getElementById('dateInput').value = extracted.date;
@@ -2226,11 +2526,12 @@ function doPost(e) {
     async function submitWorkout() {
       const distVal = document.getElementById('distInput').value;
       const kcalVal = document.getElementById('kcalInput').value;
-      const timeVal = document.getElementById('timeInput').value.trim();
+      const timeVal = buildTimeStringFromHMS() || document.getElementById('timeInput').value.trim();
+      document.getElementById('timeInput').value = timeVal;
       const paceVal = document.getElementById('paceInput').value.trim();
       const hrVal = document.getElementById('hrInput').value;
       const dateVal = document.getElementById('dateInput').value || new Date().toISOString().slice(0, 10);
-      const activityVal = document.getElementById('activityInput').value.trim() || 'ออกกำลังกาย';
+      const activityVal = document.getElementById('activityInput').value.trim() || 'อื่นๆ';
 
       if (!selectedUser) {
         showStatus('กรุณาเลือกหรือเพิ่มชื่อสมาชิกก่อนส่งข้อมูล', true);
@@ -2319,17 +2620,20 @@ function doPost(e) {
       document.getElementById('ocrStatusBar').classList.add('hidden');
       document.getElementById('distInput').value = '';
       document.getElementById('kcalInput').value = '';
-      document.getElementById('timeInput').value = '';
+      setHMSFromTimeString('');
       document.getElementById('paceInput').value = '';
       document.getElementById('hrInput').value = '';
-      document.getElementById('activityInput').value = '';
+      document.getElementById('activityInput').value = 'อื่นๆ';
       updateSavedCount();
 
+      const savedMsg = `บันทึกข้อมูลของ ${selectedUser} เวลา ${timeVal || '-'} (${dateVal}) เรียบร้อยแล้ว`;
       if (syncedOk) {
-        showStatus(`✅ บันทึกข้อมูลของ "${selectedUser}" (${dateVal}) และส่งขึ้นชีตกลางเรียบร้อยแล้ว!`);
+        showStatus(`✅ ${savedMsg} และส่งขึ้นชีตกลางเรียบร้อยแล้ว!`);
+        showEncouragementModal(savedMsg, activityVal);
         setTimeout(() => syncFromCloud(false), 1200);
       } else {
         showStatus(`⚠️ บันทึกในเครื่องแล้ว แต่ส่งขึ้นชีตกลางไม่สำเร็จ (ตรวจสอบสิทธิ์ Anyone ใน Web App)`, true);
+        showEncouragementModal(savedMsg, activityVal);
       }
     }
 

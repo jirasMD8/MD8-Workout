@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Med 8 KKU v45 - Shortcut ส่งข้อมูลการออกกำลังกาย</title>
+  <title>Med 8 KKU v46 - ส่งข้อมูลการออกกำลังกาย</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -17,7 +17,6 @@
     <!-- Header -->
     <div class="text-center space-y-0.5">
       <div class="flex items-center justify-center gap-2">
-        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[10px] font-medium">⚡ Shortcut</span>
         <h1 class="text-lg sm:text-xl font-bold text-white leading-tight">Med 8 KKU Workout</h1>
       </div>
       <p class="text-[11px] text-slate-400 leading-snug">เปรียบเทียบสถิติครอบครัว Med 8 KKU แบบเรียลไทม์</p>
@@ -89,7 +88,7 @@
     </div>
 
     <!-- Period Section (centered date range, equal-width stat badges, polished graphic style) -->
-    <div class="space-y-1.5">
+    <div id="periodSection" class="space-y-1.5">
       <div class="flex items-center justify-between">
         <label class="text-xs font-semibold text-slate-200">📅 ระยะเวลาส่งข้อมูล</label>
         <button type="button" id="editPeriodBtn" onclick="openPeriodModal()" class="text-xs text-amber-400 hover:underline font-medium transition">
@@ -137,6 +136,11 @@
             ★ ตั้งเป็นค่าเริ่มต้น
           </button>
         </div>
+        <!-- Bottom-left Edit icon aligned with ★ ค่าเริ่มต้น (shown in normal mode) -->
+        <button type="button" id="editAvatarCornerBtn" onclick="toggleAvatarPicker()" class="hidden absolute bottom-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-900/90 hover:bg-slate-700 border border-slate-600/80 text-slate-200 text-[10px] font-semibold shadow transition" title="แก้ไขรูป Avatar ของตนเอง">
+          <span>✏️</span>
+          <span>แก้ไข</span>
+        </button>
       </div>
 
       <!-- User Stats & Ranking Banner (3 compact colorful cards in one row) -->
@@ -158,17 +162,7 @@
         </div>
       </div>
 
-      <!-- Action Row: Avatar Library & Change/Add Member side-by-side -->
-      <div class="grid grid-cols-2 gap-1.5">
-        <button type="button" id="toggleAvatarBtn" onclick="toggleAvatarPicker()" class="flex items-center justify-center gap-1.5 h-9 px-2.5 rounded-xl bg-gradient-to-r from-violet-500/20 to-fuchsia-500/20 hover:from-violet-500/30 hover:to-fuchsia-500/30 border border-violet-400/45 text-violet-100 text-[11px] font-semibold shadow-sm transition whitespace-nowrap">
-          <span>🖼️</span>
-          <span>จัดการรูป / คลังรูป</span>
-        </button>
-        <button type="button" id="memberSelectToggleBtn" onclick="toggleMemberSelectBox()" class="flex items-center justify-center gap-1.5 h-9 px-2.5 rounded-xl bg-gradient-to-r from-cyan-500/20 to-blue-500/20 hover:from-cyan-500/30 hover:to-blue-500/30 border border-cyan-400/45 text-cyan-100 text-[11px] font-semibold shadow-sm transition whitespace-nowrap">
-          <span>🔄</span>
-          <span>เปลี่ยน / เพิ่มสมาชิก</span>
-        </button>
-      </div>
+      <!-- Action row removed: replaced by bottom-left Edit icon in normal mode -->
 
       <!-- Expandable Local Image Avatar Library Panel -->
       <div id="avatarPickerPanel" class="hidden bg-slate-800/90 border border-slate-700 rounded-2xl p-3 space-y-3">
@@ -201,24 +195,31 @@
 
       <!-- Box 2: Search / Select / Add New Member (toggled by the cyan button above) -->
       <div id="memberSelectToggleRow" class="hidden"></div>
-      <div id="memberSelectBox" class="space-y-1.5">
+      <div id="memberSelectBox" class="bg-slate-800/80 border border-slate-700/90 rounded-2xl p-3 space-y-2.5">
+        <div class="text-xs font-semibold text-emerald-300">กรอกข้อมูลผู้ใช้งาน (เลือกหรือเพิ่มชื่อ)</div>
         <div class="flex gap-2">
-          <input id="memberSearchInput" list="membersDatalist" type="text" placeholder="พิมพ์ชื่อเพื่อเลือก หรือเพิ่มสมาชิกใหม่..." oninput="onSearchInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();applyTypedMember();}" class="flex-1 bg-slate-800 border border-slate-700 text-white rounded-xl px-3 py-1.5 text-xs placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input id="memberSearchInput" list="membersDatalist" type="text" placeholder="พิมพ์ชื่อเพื่อเลือก หรือเพิ่มสมาชิกใหม่..." oninput="onSearchInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();applyTypedMember();}" class="flex-1 bg-slate-900 border border-slate-700 text-white rounded-xl px-3 py-2 text-xs placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           <datalist id="membersDatalist"></datalist>
-          <select id="newMemberGender" title="เพศ (สำหรับเพิ่มสมาชิกใหม่)" class="bg-slate-800 border border-slate-700 text-slate-200 rounded-xl px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <select id="newMemberGender" title="เพศ" class="bg-slate-900 border border-slate-700 text-slate-200 rounded-xl px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
             <option value="M">ชาย</option>
             <option value="F">หญิง</option>
           </select>
-          <button type="button" onclick="applyTypedMember()" id="applyMemberBtn" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-slate-700 hover:bg-emerald-500 hover:text-slate-950 text-white text-xs font-semibold transition">
-            เลือก/เพิ่ม
+        </div>
+        <div class="flex gap-2">
+          <button type="button" id="onboardingPickAvatarBtn" onclick="openOnboardingAvatarPicker()" class="flex-1 py-2 rounded-xl bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/45 text-violet-100 text-xs font-semibold transition">
+            🖼️ เลือกรูป Avatar
+          </button>
+          <button type="button" onclick="applyTypedMemberAndSetDefault()" id="applyMemberBtn" class="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold shadow transition">
+            ✅ ตกลง & ตั้งเป็นค่าเริ่มต้น
           </button>
         </div>
-        <p id="memberHint" class="text-[11px] text-slate-500 px-1">
-          มีสมาชิกทั้งหมด <span id="memberCount">18</span> คน (พิมพ์ชื่อใหม่ เลือกเพศ แล้วกด "เลือก/เพิ่ม" ได้ทันที)
+        <p id="memberHint" class="text-[11px] text-slate-400 px-0.5">
+          มีสมาชิกทั้งหมด <span id="memberCount">18</span> คน (กรอกชื่อ เลือกเพศ เลือกรูป แล้วกด "ตกลง & ตั้งเป็นค่าเริ่มต้น")
         </p>
       </div>
     </div>
 
+    <div id="mainAppSections" class="space-y-2.5 sm:space-y-4">
     <!-- Step 2: Upload Image -->
     <div class="space-y-1.5">
       <label class="text-xs font-semibold text-slate-200">2. เลือกหรือถ่ายรูปสรุปผล</label>
@@ -299,6 +300,7 @@
     <p class="text-[11px] text-center text-slate-500">
       ระบบป้องกันข้อมูลซ้ำอัตโนมัติ • บันทึกแล้ว <span id="savedCount">0</span> รายการในเครื่องนี้
     </p>
+    </div> <!-- end #mainAppSections -->
   </div>
 
   <!-- Comparison Modal -->
@@ -1714,22 +1716,30 @@ function doPost(e) {
       const clearDefaultBtn = document.getElementById('clearDefaultBtn');
       const toggleAvatarBtn = document.getElementById('toggleAvatarBtn');
 
-      const savedDefault = localStorage.getItem(DEFAULT_USER_KEY);
+      const savedDefault = (localStorage.getItem(DEFAULT_USER_KEY) || '').trim();
+      const isNormalMode = Boolean(savedDefault && selectedUser);
       clearDefaultBtn.classList.toggle('hidden', !savedDefault);
+
+      // Toggle onboarding vs normal view
+      const periodSection = document.getElementById('periodSection');
+      const mainAppSections = document.getElementById('mainAppSections');
+      const statsBanner = document.getElementById('userStatsBanner');
+      const editCornerBtn = document.getElementById('editAvatarCornerBtn');
+      const selectBoxEl = document.getElementById('memberSelectBox');
+      if (periodSection) periodSection.classList.toggle('hidden', !isNormalMode);
+      if (mainAppSections) mainAppSections.classList.toggle('hidden', !isNormalMode);
+      if (statsBanner) statsBanner.classList.toggle('hidden', !isNormalMode);
+      if (editCornerBtn) editCornerBtn.classList.toggle('hidden', !isNormalMode);
+      if (selectBoxEl) selectBoxEl.classList.toggle('hidden', isNormalMode);
 
       if (!selectedUser) {
         avatarEl.style.backgroundColor = '#334155';
         avatarEl.innerHTML = '?';
-        nameEl.textContent = 'ยังไม่ได้เลือกชื่อ';
+        nameEl.textContent = 'ยังไม่ได้เลือกผู้ใช้งาน';
         if (genderTag) genderTag.textContent = '';
         defaultBadge.classList.add('hidden');
         if (setDefaultRow) setDefaultRow.classList.add('hidden');
-        if (avatarBtn) avatarBtn.classList.add('opacity-50');
-        if (toggleAvatarBtn) toggleAvatarBtn.classList.add('opacity-50');
-        const selectBox = document.getElementById('memberSelectBox');
-        const toggleRow = document.getElementById('memberSelectToggleRow');
-        if (selectBox) selectBox.classList.remove('hidden');
-        if (toggleRow) toggleRow.classList.add('hidden');
+        if (avatarBtn) avatarBtn.classList.add('opacity-80');
         updateSyncUiVisibility();
         return;
       }
@@ -1757,18 +1767,7 @@ function doPost(e) {
       defaultBadge.classList.toggle('hidden', !isDefault);
       if (setDefaultRow) setDefaultRow.classList.toggle('hidden', isDefault);
 
-      const selectBox = document.getElementById('memberSelectBox');
-      const toggleRow = document.getElementById('memberSelectToggleRow');
       updateUserStatsBanner();
-      if (selectBox && toggleRow) {
-        if (savedDefault && !isMemberSelectExpanded) {
-          selectBox.classList.add('hidden');
-          toggleRow.classList.remove('hidden');
-        } else {
-          selectBox.classList.remove('hidden');
-          toggleRow.classList.toggle('hidden', !savedDefault);
-        }
-      }
       updateSyncUiVisibility();
     }
 
@@ -1809,6 +1808,58 @@ function doPost(e) {
       renderActiveUserBox();
       renderAvatarLibrary();
       showStatus(isNew ? `เพิ่มสมาชิกใหม่ "${val}" (${gender === 'F' ? 'หญิง' : 'ชาย'}) เรียบร้อยแล้ว!` : `เลือกสมาชิก "${val}" เรียบร้อยแล้ว`);
+    }
+
+
+    function openOnboardingAvatarPicker() {
+      const typed = (document.getElementById('memberSearchInput').value || '').trim();
+      if (!selectedUser && typed) {
+        const gender = document.getElementById('newMemberGender').value;
+        const existing = members.find(m => m.name === typed);
+        if (!existing) {
+          members.push({ name: typed, gender });
+          saveMembers();
+          renderDatalist();
+        }
+        selectedUser = typed;
+        renderActiveUserBox();
+      }
+      if (!selectedUser) {
+        showStatus('กรุณากรอกชื่อผู้ใช้งานก่อนเลือกรูป Avatar', true);
+        return;
+      }
+      toggleAvatarPicker();
+    }
+
+    function applyTypedMemberAndSetDefault() {
+      const input = document.getElementById('memberSearchInput');
+      const val = (input.value || selectedUser || '').trim();
+      const gender = document.getElementById('newMemberGender').value;
+      if (!val) {
+        showStatus('กรุณากรอกชื่อสมาชิกก่อนกดตกลง', true);
+        return;
+      }
+      let isNew = false;
+      const existing = members.find(m => m.name === val);
+      if (!existing) {
+        members.push({ name: val, gender });
+        saveMembers();
+        renderDatalist();
+        isNew = true;
+      } else {
+        existing.gender = gender;
+        saveMembers();
+      }
+      pushMemberToCloud(val, gender);
+      selectedUser = val;
+      localStorage.setItem(DEFAULT_USER_KEY, val);
+      input.value = '';
+      isMemberSelectExpanded = false;
+      const picker = document.getElementById('avatarPickerPanel');
+      if (picker) picker.classList.add('hidden');
+      renderActiveUserBox();
+      renderAvatarLibrary();
+      showStatus(isNew ? `เพิ่มและตั้ง "${val}" เป็นค่าเริ่มต้นเรียบร้อยแล้ว!` : `ตั้ง "${val}" เป็นค่าเริ่มต้นเรียบร้อยแล้ว!`);
     }
 
     function setAsDefaultUser() {

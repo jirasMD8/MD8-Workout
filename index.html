@@ -3,19 +3,60 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Med 8 KKU v52 - ส่งข้อมูลการออกกำลังกาย</title>
+  <title>Med 8 KKU v54 - ส่งข้อมูลการออกกำลังกาย</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700;800&family=Mali:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Noto Sans Thai', sans-serif; }
     .encourage-quote-font {
-      font-family: 'Kanit', 'Noto Sans Thai', sans-serif;
-      background: linear-gradient(90deg, #fde047 0%, #6ee7b7 45%, #7dd3fc 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      filter: drop-shadow(0 2px 10px rgba(251, 191, 36, 0.35));
+      font-family: 'Mali', 'Noto Sans Thai', sans-serif;
+      line-height: 1.55;
+      filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45));
+    }
+    .primary-char {
+      display: inline-block;
+      transition: transform 0.2s ease;
+    }
+    .primary-c-red {
+      color: #ff3b30;
+      text-shadow: 0 0 12px rgba(255, 59, 48, 0.35), 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .primary-c-yellow {
+      color: #ffd60a;
+      text-shadow: 0 0 12px rgba(255, 214, 10, 0.38), 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .primary-c-blue {
+      color: #2563eb;
+      text-shadow: 0 0 12px rgba(37, 99, 235, 0.42), 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+    .primary-c-lime {
+      color: #86efac;
+      text-shadow: 0 0 12px rgba(134, 239, 172, 0.35), 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .primary-c-green-dark {
+      color: #16a34a;
+      text-shadow: 0 0 12px rgba(22, 163, 74, 0.38), 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+    .primary-c-sky {
+      color: #38bdf8;
+      text-shadow: 0 0 12px rgba(56, 189, 248, 0.38), 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .primary-c-purple {
+      color: #c084fc;
+      text-shadow: 0 0 12px rgba(192, 132, 252, 0.38), 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .primary-c-pink {
+      color: #f472b6;
+      text-shadow: 0 0 12px rgba(244, 114, 182, 0.38), 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .primary-c-brown {
+      color: #d4a373;
+      text-shadow: 0 0 12px rgba(212, 163, 115, 0.35), 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .primary-c-orange {
+      color: #fb923c;
+      text-shadow: 0 0 12px rgba(251, 146, 60, 0.38), 0 1px 0 rgba(255, 255, 255, 0.25);
     }
   </style>
 </head>
@@ -2248,6 +2289,44 @@ function doPost(e) {
       return { quote, badge };
     }
 
+    function formatPrimaryColorQuote(text) {
+      const palette = [
+        'primary-c-red',
+        'primary-c-yellow',
+        'primary-c-blue',
+        'primary-c-lime',
+        'primary-c-green-dark',
+        'primary-c-sky',
+        'primary-c-purple',
+        'primary-c-pink',
+        'primary-c-brown',
+        'primary-c-orange'
+      ];
+      // Shuffle palette randomly each popup so color order alternates freshly
+      const activePalette = [...palette];
+      for (let i = activePalette.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [activePalette[i], activePalette[j]] = [activePalette[j], activePalette[i]];
+      }
+      let colorIdx = 0;
+      let prevCls = '';
+      const segmenter = (typeof Intl !== 'undefined' && Intl.Segmenter)
+        ? new Intl.Segmenter('th', { granularity: 'grapheme' })
+        : null;
+      const tokens = segmenter ? Array.from(segmenter.segment(text), s => s.segment) : Array.from(text);
+      return tokens.map((ch) => {
+        if (/\s/.test(ch)) return ch;
+        let cls = activePalette[colorIdx % activePalette.length];
+        if (cls === prevCls && activePalette.length > 1) {
+          colorIdx += 1;
+          cls = activePalette[colorIdx % activePalette.length];
+        }
+        prevCls = cls;
+        colorIdx += 1;
+        return `<span class="primary-char ${cls}">${ch}</span>`;
+      }).join('');
+    }
+
     let encourageTimer = null;
     function showEncouragementModal(savedMsg, activityLabel) {
       const modal = document.getElementById('encouragementModal');
@@ -2259,7 +2338,7 @@ function doPost(e) {
 
       const { quote } = getEncouragementQuote(activityLabel);
       msgEl.textContent = savedMsg;
-      quoteEl.textContent = `“${quote}”`;
+      quoteEl.innerHTML = formatPrimaryColorQuote(`“${quote}”`);
 
       let left = 10;
       countEl.textContent = String(left);

@@ -1043,11 +1043,12 @@ function doPost(e) {
         const remoteEntries = Array.isArray(data?.entries) ? data.entries : [];
         const map = new Map();
         remoteEntries.forEach(item => {
-          if (!item || !item.user) return;
-          const key = String(item.id || `${item.user}_${item.date}_${item.distance}_${item.kcal}`);
+          const cleanUser = String(item?.user || '').trim();
+          if (!item || !cleanUser) return;
+          const key = String(item.id || `${cleanUser}_${item.date}_${item.distance}_${item.kcal}`);
           map.set(key, {
             id: Number(item.id) || item.id || Date.now(),
-            user: item.user,
+            user: cleanUser,
             date: String(item.date || '').slice(0, 10),
             activity: item.activity || 'ออกกำลังกาย',
             distance: item.distance === '' || item.distance === null ? null : Number(item.distance),
@@ -1059,8 +1060,8 @@ function doPost(e) {
             hasImage: false,
             timestamp: item.timestamp || new Date().toISOString()
           });
-          if (item.gender && !members.some(m => m.name === item.user)) {
-            members.push({ name: item.user, gender: item.gender === 'F' ? 'F' : 'M' });
+          if (item.gender && !members.some(m => String(m.name || '').trim() === cleanUser)) {
+            members.push({ name: cleanUser, gender: item.gender === 'F' ? 'F' : 'M' });
           }
         });
 
@@ -1098,10 +1099,13 @@ function doPost(e) {
         renderDatalist();
         renderActiveUserBox();
         updateSavedCount();
+        updatePeriodBanner();
         const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        const uniqueUsers = new Set(finalList.map(x => x && x.user).filter(Boolean)).size;
-        if (statusEl) statusEl.textContent = `ซิงค์ล่าสุด ${nowTime} • ชีตกลาง ${cloudList.length} / รวม ${finalList.length} รายการ (${uniqueUsers} คน)`;
-        if (notify) showStatus(`ซิงค์เรียบร้อย — ชีตกลาง ${cloudList.length} รายการ (รวมในเครื่อง ${finalList.length} รายการ, ${uniqueUsers} คน)`);
+        const periodList = getFilteredSubmissions();
+        const uniqueUsersPeriod = new Set(periodList.map(x => String(x?.user || '').trim()).filter(Boolean)).size;
+        const uniqueUsersAll = new Set(finalList.map(x => String(x?.user || '').trim()).filter(Boolean)).size;
+        if (statusEl) statusEl.textContent = `ซิงค์ล่าสุด ${nowTime} • ชีตกลาง ${cloudList.length} / รวม ${finalList.length} รายการ (${uniqueUsersPeriod} คนในช่วงเวลา${uniqueUsersAll !== uniqueUsersPeriod ? ` / ทั้งหมด ${uniqueUsersAll} คน` : ''})`;
+        if (notify) showStatus(`ซิงค์เรียบร้อย — ชีตกลาง ${cloudList.length} รายการ (${uniqueUsersPeriod} คนในช่วงเวลา${uniqueUsersAll !== uniqueUsersPeriod ? ` / ทั้งหมด ${uniqueUsersAll} คน` : ''})`);
       } catch (e) {
         if (statusEl) statusEl.textContent = 'ซิงค์ไม่สำเร็จ (ตรวจสอบสิทธิ์ Anyone ใน Web App)';
         if (notify) showStatus('ดึงข้อมูลจากชีตกลางไม่สำเร็จ — ตรวจสอบการ Deploy Web App เป็น Anyone', true);
@@ -1160,18 +1164,19 @@ function doPost(e) {
       const userStats = {};
 
       list.forEach(item => {
-        if (!item || !item.user) return;
-        if (!userStats[item.user]) {
-          userStats[item.user] = { user: item.user, totalMins: 0, totalKcal: 0, runWalkDist: 0 };
+        const cleanUser = String(item?.user || '').trim();
+        if (!item || !cleanUser) return;
+        if (!userStats[cleanUser]) {
+          userStats[cleanUser] = { user: cleanUser, totalMins: 0, totalKcal: 0, runWalkDist: 0 };
         }
         const mins = parseDurationToMinutes(item.time);
-        if (mins && mins > 0) userStats[item.user].totalMins += mins;
-        if (item.kcal && item.kcal > 0) userStats[item.user].totalKcal += item.kcal;
+        if (mins && mins > 0) userStats[cleanUser].totalMins += mins;
+        if (item.kcal && item.kcal > 0) userStats[cleanUser].totalKcal += item.kcal;
 
         const act = (item.activity || '').toLowerCase();
         const isExcludedDist = /ปั่น|จักรยาน|cycl|bike|ว่าย|swim|เวท|weight|yoga|โยคะ/.test(act);
         if (!isExcludedDist && item.distance && item.distance > 0) {
-          userStats[item.user].runWalkDist += item.distance;
+          userStats[cleanUser].runWalkDist += item.distance;
         }
       });
 
@@ -1212,7 +1217,8 @@ function doPost(e) {
       if (!badge) return;
       const activeUsers = new Set();
       getFilteredSubmissions().forEach(item => {
-        if (item && item.user) activeUsers.add(item.user);
+        const cleanUser = String(item?.user || '').trim();
+        if (cleanUser) activeUsers.add(cleanUser);
       });
       badge.textContent = `👥 ${activeUsers.size} คน`;
       badge.title = 'นับเฉพาะจำนวนผู้ใช้งานที่มีการส่งข้อมูลในช่วงเวลาที่กำหนด';
@@ -2771,13 +2777,14 @@ function doPost(e) {
         title.textContent = '📋 ตารางรวมเปรียบเทียบทุกคน (ผู้เข้าร่วมในช่วงเวลา)';
         const agg = {};
         list.forEach(r => {
-          if (!r || !r.user) return;
-          if (!agg[r.user]) agg[r.user] = { name: r.user, gender: getMemberObj(r.user).gender, count: 0, totalMins: 0, kcal: 0, dist: 0 };
-          agg[r.user].count += 1;
+          const cleanUser = String(r?.user || '').trim();
+          if (!r || !cleanUser) return;
+          if (!agg[cleanUser]) agg[cleanUser] = { name: cleanUser, gender: getMemberObj(cleanUser).gender, count: 0, totalMins: 0, kcal: 0, dist: 0 };
+          agg[cleanUser].count += 1;
           const mins = parseDurationToMinutes(r.time);
-          if (mins && mins > 0) agg[r.user].totalMins += mins;
-          agg[r.user].kcal += (r.kcal || 0);
-          agg[r.user].dist += (r.distance || 0);
+          if (mins && mins > 0) agg[cleanUser].totalMins += mins;
+          agg[cleanUser].kcal += (r.kcal || 0);
+          agg[cleanUser].dist += (r.distance || 0);
         });
         const rows = Object.values(agg).sort((a, b) => b.count - a.count || b.totalMins - a.totalMins || b.kcal - a.kcal || b.dist - a.dist);
         const totalCountAll = rows.reduce((s, x) => s + x.count, 0);
@@ -2905,13 +2912,14 @@ function doPost(e) {
         title.textContent = '👥 ข้อมูลรวมทั้งกลุ่ม (แยกชาย / หญิง)';
         const agg = {};
         list.forEach(r => {
-          if (!r || !r.user) return;
-          if (!agg[r.user]) agg[r.user] = { name: r.user, gender: getMemberObj(r.user).gender, count: 0, totalMins: 0, kcal: 0, dist: 0 };
-          agg[r.user].count += 1;
+          const cleanUser = String(r?.user || '').trim();
+          if (!r || !cleanUser) return;
+          if (!agg[cleanUser]) agg[cleanUser] = { name: cleanUser, gender: getMemberObj(cleanUser).gender, count: 0, totalMins: 0, kcal: 0, dist: 0 };
+          agg[cleanUser].count += 1;
           const mins = parseDurationToMinutes(r.time);
-          if (mins && mins > 0) agg[r.user].totalMins += mins;
-          agg[r.user].kcal += (r.kcal || 0);
-          agg[r.user].dist += (r.distance || 0);
+          if (mins && mins > 0) agg[cleanUser].totalMins += mins;
+          agg[cleanUser].kcal += (r.kcal || 0);
+          agg[cleanUser].dist += (r.distance || 0);
         });
         const allUsers = Object.values(agg);
         const males = allUsers.filter(u => u.gender === 'M').sort((a, b) => b.count - a.count || b.totalMins - a.totalMins || b.kcal - a.kcal || b.dist - a.dist);
@@ -2963,13 +2971,14 @@ function doPost(e) {
         const agg = {};
         let grandCount = 0, grandMins = 0, grandKcal = 0, grandDist = 0;
         list.forEach(r => {
-          if (!r || !r.user) return;
-          if (!agg[r.user]) agg[r.user] = { name: r.user, gender: getMemberObj(r.user).gender, count: 0, totalMins: 0, kcal: 0, dist: 0 };
-          agg[r.user].count += 1;
+          const cleanUser = String(r?.user || '').trim();
+          if (!r || !cleanUser) return;
+          if (!agg[cleanUser]) agg[cleanUser] = { name: cleanUser, gender: getMemberObj(cleanUser).gender, count: 0, totalMins: 0, kcal: 0, dist: 0 };
+          agg[cleanUser].count += 1;
           const mins = parseDurationToMinutes(r.time) || 0;
-          agg[r.user].totalMins += mins;
-          agg[r.user].kcal += (r.kcal || 0);
-          agg[r.user].dist += (r.distance || 0);
+          agg[cleanUser].totalMins += mins;
+          agg[cleanUser].kcal += (r.kcal || 0);
+          agg[cleanUser].dist += (r.distance || 0);
           grandCount += 1;
           grandMins += mins;
           grandKcal += (r.kcal || 0);

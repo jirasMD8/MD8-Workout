@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Med 8 KKU v66 - ส่งข้อมูลการออกกำลังกาย</title>
+  <title>Med 8 KKU v67 - ส่งข้อมูลการออกกำลังกาย</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Itim&family=Kanit:wght@500;600;700;800&family=Mali:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1139,8 +1139,9 @@ function doPost(e) {
 
     function formatMinutesToHrMin(totalMins) {
       if (!totalMins || totalMins <= 0) return '0 นาที';
-      const hrs = Math.floor(totalMins / 60);
-      const mins = Math.round(totalMins % 60);
+      const roundedTotal = Math.round(totalMins);
+      const hrs = Math.floor(roundedTotal / 60);
+      const mins = roundedTotal % 60;
       if (hrs > 0 && mins > 0) return `${hrs} ชม. ${mins} น.`;
       if (hrs > 0) return `${hrs} ชม.`;
       return `${mins} นาที`;
@@ -1436,15 +1437,17 @@ function doPost(e) {
         return;
       }
 
+      const normalizedTime = normalizeTimeValue(timeVal);
       const all = getSubmissions();
       const idx = all.findIndex(r => r.id === id);
       if (idx === -1) return;
-      all[idx] = { ...all[idx], date: dateVal, activity: activityVal, distance: dist, kcal, time: timeVal || null, pace: paceVal || null, avgHr };
+      all[idx] = { ...all[idx], date: dateVal, activity: activityVal, distance: dist, kcal, time: normalizedTime || null, pace: paceVal || null, avgHr };
       localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(all));
       pushEntryToCloud(all[idx], getMemberObj(all[idx].user).gender, 'upsert').then(ok => {
         if (ok) setTimeout(() => syncFromCloud(false), 1000);
       });
       updateSavedCount();
+      updateUserStatsBanner();
       closeEditEntryModal();
       openCompareModal('personal');
       showStatus('แก้ไขข้อมูลเรียบร้อยแล้ว — กำลังซิงค์กับชีตกลาง...');
@@ -1461,6 +1464,7 @@ function doPost(e) {
       localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(all));
       deleteEntryInCloud(id);
       updateSavedCount();
+      updateUserStatsBanner();
       openCompareModal('personal');
       showStatus('ลบข้อมูลเรียบร้อยแล้ว — ระบบประมวลผลสถิติใหม่ให้ทันที');
     }

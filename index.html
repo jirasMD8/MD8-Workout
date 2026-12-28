@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Med 8 KKU v67 - ส่งข้อมูลการออกกำลังกาย</title>
+  <title>Med 8 KKU v68 - ส่งข้อมูลการออกกำลังกาย</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Itim&family=Kanit:wght@500;600;700;800&family=Mali:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1214,9 +1214,8 @@ function doPost(e) {
       getFilteredSubmissions().forEach(item => {
         if (item && item.user) activeUsers.add(item.user);
       });
-      if (selectedUser) activeUsers.add(selectedUser);
       badge.textContent = `👥 ${activeUsers.size} คน`;
-      badge.title = 'นับเฉพาะสมาชิกที่เปิดใช้งานหรือเคยส่งข้อมูลในช่วงเวลาที่กำหนด';
+      badge.title = 'นับเฉพาะจำนวนผู้ใช้งานที่มีการส่งข้อมูลในช่วงเวลาที่กำหนด';
       updateUserStatsBanner();
     }
 

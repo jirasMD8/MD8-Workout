@@ -3,1081 +3,1634 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Med 8 KKU Workout Shortcut (v26)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Itim&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>Med 8 KKU v68 - ส่งข้อมูลการออกกำลังกาย</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Itim&family=Kanit:wght@500;600;700;800&family=Mali:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --primary: #8B1E24;
-      --primary-dark: #631318;
-      --primary-soft: #fdf2f3;
-      --male: #1d4ed8;
-      --male-soft: #eff6ff;
-      --female: #be185d;
-      --female-soft: #fdf2f8;
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --success: #059669;
-      --danger: #dc2626;
-      --gold: #b45309;
-      --gold-soft: #fffbeb;
+    body { font-family: 'Noto Sans Thai', sans-serif; }
+    .encourage-quote-font {
+      font-family: 'Itim', 'Noto Sans Thai', sans-serif;
+      line-height: 1.55;
+      filter: none;
+      text-shadow: none;
     }
-    * { box-sizing: border-box; font-family: "Itim", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif; }
-    body {
-      margin: 0;
-      padding: 12px;
-      background-color: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
+    .user-motto-font {
+      font-family: 'Itim', 'Noto Sans Thai', sans-serif;
+      line-height: 1.35;
+      filter: none;
+      text-shadow: none;
     }
-    .container { max-width: 820px; margin: 0 auto; }
-    header {
-      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-      color: #fff;
-      padding: 18px 20px;
-      border-radius: 18px;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    header h1 { margin: 0; font-size: 1.35rem; letter-spacing: 0.2px; }
-    header p { margin: 2px 0 0; font-size: 0.9rem; opacity: 0.92; }
-    .badge {
-      background: rgba(255,255,255,0.2);
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      white-space: nowrap;
-    }
-    .comp-banner {
-      background: var(--gold-soft);
-      border: 1px solid #fcd34d;
-      color: #78350f;
-      border-radius: 14px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.9rem;
-    }
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-    @media (min-width: 640px) {
-      .tabs { grid-template-columns: repeat(6, 1fr); }
-    }
-    .tab-btn {
-      padding: 9px 6px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: #fff;
-      font-size: 0.88rem;
-      cursor: pointer;
-      color: var(--muted);
-      transition: 0.15s;
-      text-align: center;
-    }
-    .tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    .card {
-      background: var(--card);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 14px;
-      border: 1px solid var(--border);
-    }
-    .card h2 {
-      margin: 0 0 12px;
-      font-size: 1.15rem;
-      color: var(--primary);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .filter-bar {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
-    .pill-btn {
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: #f1f5f9;
-      color: var(--text);
-      cursor: pointer;
-      font-size: 0.85rem;
-    }
-    .pill-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    @media (min-width: 600px) {
-      .grid-4 { grid-template-columns: repeat(4, 1fr); }
-    }
-    @media (max-width: 520px) {
-      .grid-2 { grid-template-columns: 1fr; }
-    }
-    label { display: block; font-size: 0.88rem; margin-bottom: 3px; color: #334155; }
-    input, select {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.95rem;
-      background: #fff;
-      color: var(--text);
-    }
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--primary);
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      padding: 9px 14px;
-      border-radius: 10px;
-      border: none;
-      font-size: 0.95rem;
-      cursor: pointer;
-    }
-    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
-    .btn-secondary { background: #e2e8f0; color: #0f172a; }
-    .btn-danger { background: #fee2e2; color: #991b1b; }
-    .btn-sm { padding: 5px 10px; font-size: 0.82rem; }
-    .stat-box {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      text-align: center;
-    }
-    .stat-box .val { font-size: 1.2rem; color: var(--primary); }
-    .stat-box .lbl { font-size: 0.78rem; color: var(--muted); }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td {
-      padding: 9px 7px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-      white-space: nowrap;
-    }
-    th { background: #f8fafc; color: #334155; }
-    td.num, th.num { text-align: right; }
-    .rank-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 26px;
-      height: 26px;
-      border-radius: 999px;
-      background: #f1f5f9;
-      font-size: 0.85rem;
-    }
-    .gender-tag {
+    .primary-char {
+      font-family: 'Itim', 'Noto Sans Thai', sans-serif;
       display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.76rem;
+      transition: transform 0.2s ease;
+      -webkit-text-stroke: 0 transparent;
+      paint-order: normal;
+      text-shadow: none;
+      filter: none;
     }
-    .gender-male { background: var(--male-soft); color: var(--male); }
-    .gender-female { background: var(--female-soft); color: var(--female); }
-    .section-male { border-top: 4px solid var(--male); }
-    .section-female { border-top: 4px solid var(--female); }
-    .preview-box {
-      margin-top: 8px;
-      border: 2px dashed var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.85rem;
-    }
-    .preview-box img { max-width: 100%; max-height: 220px; border-radius: 8px; }
-    .status {
-      font-size: 0.9rem;
-      margin-top: 8px;
-      padding: 8px 12px;
-      border-radius: 10px;
-      display: none;
-    }
-    .status.ok { display: block; background: #d1fae5; color: #065f46; }
-    .status.err { display: block; background: #fee2e2; color: #991b1b; }
-    .hidden { display: none !important; }
-    .bar-row { margin-bottom: 9px; }
-    .bar-label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.86rem;
-      margin-bottom: 3px;
-    }
-    .bar-track {
-      width: 100%;
-      height: 12px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .bar-fill-male { height: 100%; background: var(--male); border-radius: 999px; }
-    .bar-fill-female { height: 100%; background: var(--female); border-radius: 999px; }
-    .info-note { font-size: 0.82rem; color: var(--muted); margin: 4px 0 10px; }
-    @media print {
-      .tabs, .filter-bar, .no-print { display: none !important; }
-      body { background: #fff; padding: 0; }
-      .card { border: 1px solid #ccc; break-inside: avoid; }
-    }
+    .primary-c-red { color: #dc2626; }
+    .primary-c-yellow { color: #eab308; }
+    .primary-c-blue { color: #1d4ed8; }
+    .primary-c-lime { color: #4d7c0f; }
+    .primary-c-green-dark { color: #15803d; }
+    .primary-c-sky { color: #0369a1; }
+    .primary-c-purple { color: #7e22ce; }
+    .primary-c-pink { color: #be185d; }
+    .primary-c-brown { color: #92400e; }
+    .primary-c-orange { color: #c2410c; }
   </style>
 </head>
-<body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>Med 8 KKU Workout</h1>
-        <p>บันทึกและเปรียบเทียบสถิติการออกกำลังกาย แพทย์ขอนแก่น รุ่น 8</p>
-      </div>
-      <span class="badge">v26 Fixed</span>
-    </header>
+<body class="bg-slate-950 text-slate-100 min-h-dvh flex flex-col items-center justify-start sm:justify-center p-2.5 sm:p-4">
 
-    <div class="comp-banner" id="comp-banner">
-      <div id="comp-banner-text">ยังไม่ได้กำหนดช่วงเวลาแข่งขัน — แสดงข้อมูลเดือนปัจจุบันเป็นค่าเริ่มต้น</div>
-      <button class="btn btn-secondary btn-sm no-print" onclick="editCompetitionWindow()">ตั้งช่วงแข่งขัน (888)</button>
+  <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl sm:rounded-3xl shadow-2xl p-3.5 sm:p-6 space-y-2.5 sm:space-y-4">
+    <!-- Header -->
+    <div class="text-center space-y-0.5">
+      <div class="flex items-center justify-center gap-2">
+        <h1 class="text-lg sm:text-xl font-bold text-white leading-tight">Med 8 KKU Workout</h1>
+      </div>
+      <p class="text-[11px] text-slate-400 leading-snug">เปรียบเทียบสถิติครอบครัว Med 8 KKU แบบเรียลไทม์</p>
+      <div class="pt-1 flex justify-center gap-1.5">
+        <button type="button" onclick="toggleAiSettings()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 transition">
+          <span id="aiBadgeDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+          <span id="aiBadgeText">AI สแกนรูป</span>
+        </button>
+        <button type="button" id="syncSettingsToggleBtn" onclick="toggleSyncSettings()" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 transition">
+          <span id="syncBadgeDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+          <span id="syncBadgeText">ฐานข้อมูลกลาง (Sheets)</span>
+        </button>
+      </div>
     </div>
 
-    <div class="tabs no-print">
-      <button class="tab-btn active" data-tab="form" onclick="switchTab('form')">📝 บันทึก</button>
-      <button class="tab-btn" data-tab="overall" onclick="switchTab('overall')">🏆 ตารางรวม</button>
-      <button class="tab-btn" data-tab="gender" onclick="switchTab('gender')">👥 แยกชาย/หญิง</button>
-      <button class="tab-btn" data-tab="infographic" onclick="switchTab('infographic')">📊 Infographic</button>
-      <button class="tab-btn" data-tab="personal" onclick="switchTab('personal')">👤 ส่วนบุคคล</button>
-      <button class="tab-btn" data-tab="settings" onclick="switchTab('settings')">⚙️ ตั้งค่า</button>
+    <!-- Collapsible Gemini AI Settings Panel -->
+    <div id="aiSettingsPanel" class="hidden bg-slate-800/90 border border-indigo-500/40 rounded-2xl p-4 space-y-3 text-xs">
+      <div class="flex items-center justify-between">
+        <span class="font-bold text-indigo-300">✨ ตั้งค่า Gemini AI Vision</span>
+        <button type="button" onclick="toggleAiSettings()" class="text-slate-400 hover:text-white">ปิด ✕</button>
+      </div>
+      <p class="text-[11px] text-slate-300 leading-relaxed">
+        ใส่ <strong>Gemini API Key</strong> จาก Google AI Studio เพื่อให้อ่านตัวเลขจากรูปสรุปผลแอปออกกำลังกายได้แม่นยำกว่า OCR ธรรมดามาก (บันทึกไว้ในเครื่องนี้เท่านั้น)
+      </p>
+      <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer"
+         class="inline-flex items-center justify-center gap-1.5 w-full py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/50 text-indigo-200 font-semibold text-xs transition">
+        🔑 กดเพื่อไปหน้าสร้าง Gemini API Key (Google AI Studio)
+      </a>
+      <div class="space-y-2">
+        <input id="geminiKeyInput" type="password" placeholder="วาง Gemini API Key (ขึ้นต้นด้วย AIza...)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <div class="flex items-center justify-between gap-2">
+          <select id="geminiModelSelect" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-slate-200 text-[11px] focus:outline-none">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (แนะนำ/เร็ว)</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+            <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+          </select>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="clearGeminiKey()" class="px-2.5 py-2 rounded-xl bg-slate-700 hover:bg-rose-600/80 text-slate-200 text-[11px] transition">ลบคีย์</button>
+            <button type="button" onclick="saveGeminiKey()" class="px-3 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-semibold text-[11px] transition">บันทึกคีย์</button>
+          </div>
+        </div>
+      </div>
+      <p id="aiKeyStatus" class="text-[11px] text-slate-400"></p>
     </div>
 
-    <!-- Period Filter (shared by overall, gender, infographic, personal) -->
-    <div id="shared-filter-bar" class="filter-bar hidden no-print">
-      <div class="filter-pills">
-        <button class="pill-btn" data-mode="competition" onclick="setPeriodMode('competition')">ช่วงแข่งขัน</button>
-        <button class="pill-btn active" data-mode="monthly" onclick="setPeriodMode('monthly')">รายเดือน</button>
-        <button class="pill-btn" data-mode="all" onclick="setPeriodMode('all')">ทั้งหมดตั้งแต่เริ่ม</button>
+    <!-- Collapsible Cloud Database Settings Panel -->
+    <div id="syncSettingsPanel" class="hidden bg-slate-800/90 border border-emerald-500/40 rounded-2xl p-4 space-y-3 text-xs">
+      <div class="flex items-center justify-between">
+        <span class="font-bold text-emerald-300">☁️ ฐานข้อมูลกลาง (Google Sheets)</span>
+        <button type="button" onclick="toggleSyncSettings()" class="text-slate-400 hover:text-white">ปิด ✕</button>
       </div>
-      <div id="month-picker-wrap" style="display:flex;align-items:center;gap:6px;">
-        <label for="filter-month" style="margin:0;white-space:nowrap;">เดือน:</label>
-        <input type="month" id="filter-month" onchange="renderAllViews()" style="width:auto;padding:5px 8px;">
+      <p class="text-[11px] text-slate-300 leading-relaxed">
+        เชื่อมต่อ <strong>Apps Script Web App URL</strong> เพื่อให้ข้อมูลของสมาชิก <strong>Med 8 KKU</strong> ทุกคนส่งเข้าชีตกลางและดึงมาเปรียบเทียบในตารางเดียวกันได้แบบเรียลไทม์
+      </p>
+      <div class="space-y-2">
+        <input id="syncUrlInput" type="url" placeholder="วาง Apps Script Web App URL (https://script.google.com/macros/s/.../exec)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" onclick="clearSyncUrl()" class="px-2.5 py-2 rounded-xl bg-slate-700 hover:bg-rose-600/80 text-slate-200 text-[11px] transition">ล้าง URL</button>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="syncFromCloud(true)" class="px-2.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 text-[11px] font-semibold transition">ดึงข้อมูล</button>
+            <button type="button" onclick="saveSyncUrl()" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[11px] transition">บันทึก & ซิงค์</button>
+          </div>
+        </div>
       </div>
-      <div id="active-period-label" style="font-size:0.84rem;color:var(--primary);width:100%;"></div>
+      <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-700/70">
+        <span id="syncStatusText">โหมดออฟไลน์ (เครื่องนี้เท่านั้น)</span>
+        <button type="button" onclick="copyAppsScriptTemplate()" class="text-emerald-300 hover:underline">คัดลอกโค้ด Apps Script</button>
+      </div>
     </div>
 
-    <!-- TAB 1: FORM -->
-    <div id="tab-form" class="card">
-      <h2>บันทึกข้อมูลการออกกำลังกาย</h2>
-      <div class="grid-2">
-        <div>
-          <label for="member">ชื่อสมาชิก</label>
-          <select id="member"></select>
+    <!-- Period Section -->
+    <div id="periodSection" class="space-y-1.5">
+      <div class="flex items-center justify-between">
+        <label class="text-xs font-semibold text-slate-200">📅 ระยะเวลาส่งข้อมูล</label>
+        <button type="button" id="editPeriodBtn" onclick="openPeriodModal()" class="text-xs text-amber-400 hover:underline font-medium transition">
+          ✏️ แก้ไข
+        </button>
+      </div>
+      <div id="periodBanner" class="bg-gradient-to-br from-indigo-950/80 via-slate-800/90 to-slate-900 border border-indigo-400/40 rounded-xl p-3 space-y-2 shadow-inner">
+        <div class="text-center">
+          <div id="periodDisplayText" class="text-sm sm:text-base font-extrabold tracking-wide text-amber-200 text-center tabular-nums">ยังไม่ได้กำหนดช่วงเวลา (แสดงทั้งหมด)</div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="flex items-center justify-center gap-1.5 h-8 px-2 rounded-xl bg-sky-500/20 border border-sky-400/45 text-sky-200 shadow-sm">
+            <span id="periodUserCountBadge" class="text-xs font-bold whitespace-nowrap tabular-nums">👥 0 คน</span>
+          </div>
+          <div id="periodRemainingBox" class="flex items-center justify-center gap-1.5 h-8 px-2 rounded-xl bg-emerald-500/20 border border-emerald-400/45 text-emerald-200 shadow-sm">
+            <span id="periodRemainingText" class="text-xs font-bold whitespace-nowrap tabular-nums">⏳ ไม่จำกัดเวลา</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 1: User Selection + Motto + Local Image Avatar Library -->
+    <div class="space-y-1.5">
+      <div class="flex items-center justify-between">
+        <label class="text-xs font-semibold text-slate-200">1. เลือกชื่อผู้ใช้งาน</label>
+        <div class="flex items-center gap-3">
+          <button type="button" id="editMottoBtn" onclick="toggleMottoEditor()" class="hidden text-xs text-sky-300 hover:underline font-medium transition">
+            🏷️ แก้ไขสมญานาม
+          </button>
+          <button type="button" id="clearDefaultBtn" onclick="clearDefaultUser()" class="hidden text-xs text-amber-400 hover:underline font-medium transition">ล้างค่าเริ่มต้น</button>
+        </div>
+      </div>
+
+      <!-- Box 1: Featured Default User Card -->
+      <div id="defaultUserCard" class="bg-gradient-to-br from-slate-800/95 via-slate-800/85 to-slate-900/95 border border-slate-700/90 rounded-2xl p-4 shadow-inner relative">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span id="defaultBadge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-semibold">★ ค่าเริ่มต้น</span>
+          <span id="activeUserGenderTag" class="ml-auto text-[10px] text-slate-400"></span>
+        </div>
+        <div class="flex flex-col items-center justify-center text-center space-y-1.5 py-1">
+          <button type="button" id="activeAvatarBtn" onclick="toggleAvatarPicker()" class="relative group focus:outline-none" title="คลิกเพื่อเปลี่ยนรูป Avatar">
+            <div id="activeAvatar" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full flex items-center justify-center text-3xl font-bold text-white shadow-xl overflow-hidden bg-slate-700 border-2 border-emerald-400/85 ring-4 ring-emerald-500/20 transition group-hover:scale-105">
+              ?
+            </div>
+          </button>
+          <div id="activeUserName" class="text-xl sm:text-2xl font-extrabold text-white tracking-wide">ยังไม่ได้เลือกชื่อ</div>
+          <div id="activeUserMotto" class="hidden user-motto-font text-lg sm:text-2xl font-bold text-amber-300 bg-amber-500/10 border border-amber-400/35 rounded-2xl px-4 py-1.5 max-w-full break-words"></div>
+        </div>
+
+        <!-- Inline Motto Quick Editor (in normal mode) -->
+        <div id="quickMottoEditor" class="hidden mt-3 pt-3 border-t border-slate-700/80 space-y-2 text-xs">
+          <input id="quickMottoInput" type="text" maxlength="80" placeholder="พิมพ์สมญานาม หรือ Motto (เช่น วิ่งไม่หยุด ไม่ถอย)" onkeydown="if(event.key==='Enter'){event.preventDefault();saveQuickMotto();}" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+          <div class="flex justify-end gap-1.5">
+            <button type="button" onclick="toggleMottoEditor(false)" class="px-2.5 py-1.5 rounded-xl bg-slate-700 text-slate-200 text-[11px]">ยกเลิก</button>
+            <button type="button" onclick="saveQuickMotto()" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-[11px]">บันทึกสมญานาม</button>
+          </div>
+        </div>
+
+        <div id="setDefaultRow" class="hidden mt-2.5 flex justify-center">
+          <button type="button" id="setDefaultBtn" onclick="setAsDefaultUser()" class="px-3 py-1 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-[11px] font-semibold transition">
+            ★ ตั้งเป็นค่าเริ่มต้น
+          </button>
+        </div>
+        <button type="button" id="editAvatarCornerBtn" onclick="toggleAvatarPicker()" class="hidden absolute bottom-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-900/90 hover:bg-slate-700 border border-slate-600/80 text-slate-200 text-[10px] font-semibold shadow transition" title="แก้ไขรูป Avatar ของตนเอง">
+          <span>✏️</span>
+          <span>แก้ไข</span>
+        </button>
+      </div>
+
+      <!-- User Stats & Ranking Banner -->
+      <div id="userStatsBanner" class="grid grid-cols-3 gap-1.5">
+        <div class="bg-gradient-to-br from-emerald-500/20 via-teal-600/15 to-slate-900 border border-emerald-400/50 rounded-xl px-1.5 py-2 text-center space-y-0.5 shadow-sm">
+          <div class="text-[10px] font-semibold text-emerald-200 tracking-tight truncate">⏱️ เวลารวม</div>
+          <div id="statTimeVal" class="text-xs sm:text-sm font-extrabold text-white leading-tight tabular-nums">-</div>
+          <div id="statTimeRank" class="inline-block px-1.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/40 text-[9px] text-emerald-200 font-bold leading-none">อันดับ -</div>
+        </div>
+        <div class="bg-gradient-to-br from-amber-500/20 via-orange-600/15 to-slate-900 border border-amber-400/50 rounded-xl px-1.5 py-2 text-center space-y-0.5 shadow-sm">
+          <div class="text-[10px] font-semibold text-amber-200 tracking-tight truncate">🔥 แคลอรี่</div>
+          <div id="statKcalVal" class="text-xs sm:text-sm font-extrabold text-white leading-tight tabular-nums">-</div>
+          <div id="statKcalRank" class="inline-block px-1.5 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/40 text-[9px] text-amber-200 font-bold leading-none">อันดับ -</div>
+        </div>
+        <div class="bg-gradient-to-br from-sky-500/20 via-indigo-600/15 to-slate-900 border border-sky-400/50 rounded-xl px-1.5 py-2 text-center space-y-0.5 shadow-sm">
+          <div class="text-[10px] font-semibold text-sky-200 tracking-tight truncate">🏃 วิ่ง/เดิน</div>
+          <div id="statRunWalkDistVal" class="text-xs sm:text-sm font-extrabold text-white leading-tight tabular-nums">-</div>
+          <div id="statRunWalkDistRank" class="inline-block px-1.5 py-0.5 rounded-full bg-sky-500/25 border border-sky-400/40 text-[9px] text-sky-200 font-bold leading-none">อันดับ -</div>
+        </div>
+      </div>
+
+      <!-- Expandable Local Image Avatar Library Panel -->
+      <div id="avatarPickerPanel" class="hidden bg-slate-800/90 border border-slate-700 rounded-2xl p-3 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-200">คลังรูป Avatar จากเครื่อง (<span id="libraryCount">0</span>)</span>
+          <button type="button" onclick="toggleAvatarPicker()" class="text-[11px] text-slate-400 hover:text-white">ปิด ✕</button>
+        </div>
+        <label class="flex items-center justify-center gap-2 w-full py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-dashed border-emerald-500/40 text-emerald-300 text-xs font-medium cursor-pointer transition">
+          <span>📷 เพิ่มรูปจากเครื่องเข้าคลัง (เลือกได้หลายรูป)</span>
+          <input type="file" accept="image/*" multiple class="hidden" onchange="handleAddLibraryImages(event)" />
+        </label>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" onclick="exportAvatarPack()" class="py-1.5 px-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 text-[11px] font-medium transition">
+            ⬇️ ส่งออกคลังรูป (.json)
+          </button>
+          <label class="py-1.5 px-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-[11px] font-medium text-center cursor-pointer transition">
+            <span>⬆️ นำเข้าคลังรูป (.json)</span>
+            <input type="file" accept=".json,application/json" class="hidden" onchange="importAvatarPack(event)" />
+          </label>
+        </div>
+        <div id="avatarLibraryGrid" class="grid grid-cols-5 gap-2 max-h-48 overflow-y-auto pr-1"></div>
+        <p id="emptyLibraryHint" class="text-[11px] text-center text-slate-400 py-2">
+          ยังไม่มีรูปในคลัง — กดปุ่มด้านบนเพื่อเพิ่มรูปสมาชิกจากเครื่อง
+        </p>
+        <div class="pt-1 flex items-center justify-between border-t border-slate-700/80 text-[11px]">
+          <span class="text-slate-400">คลิกที่รูปเพื่อใช้กับ <strong id="targetUserLabel" class="text-slate-200">-</strong></span>
+          <button type="button" onclick="resetMemberAvatar()" class="text-slate-400 hover:text-rose-300">ใช้ตัวอักษรย่อ</button>
+        </div>
+      </div>
+
+      <!-- Box 2: Search / Select / Add New Member + Motto -->
+      <div id="memberSelectToggleRow" class="hidden"></div>
+      <div id="memberSelectBox" class="bg-slate-800/80 border border-slate-700/90 rounded-2xl p-3 space-y-2.5">
+        <div class="text-xs font-semibold text-emerald-300">กรอกข้อมูลผู้ใช้งาน (เลือกหรือเพิ่มชื่อ + สมญานาม/Motto)</div>
+        <div class="flex gap-2">
+          <input id="memberSearchInput" list="membersDatalist" type="text" placeholder="พิมพ์ชื่อเพื่อเลือก หรือเพิ่มสมาชิกใหม่..." oninput="onSearchInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();applyTypedMember();}" class="flex-1 bg-slate-900 border border-slate-700 text-white rounded-xl px-3 py-2 text-xs placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <datalist id="membersDatalist"></datalist>
+          <select id="newMemberGender" title="เพศ" class="bg-slate-900 border border-slate-700 text-slate-200 rounded-xl px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="M">ชาย</option>
+            <option value="F">หญิง</option>
+          </select>
         </div>
         <div>
-          <label for="date">วันที่ออกกำลังกาย</label>
-          <input type="date" id="date">
+          <input id="newMemberMottoInput" type="text" maxlength="80" placeholder="สมญานาม หรือ Motto (เช่น วิ่งช้าแต่ไม่เคยหยุด, สายชิลเมืองสุรินทร์)" onkeydown="if(event.key==='Enter'){event.preventDefault();applyTypedMemberAndSetDefault();}" class="w-full bg-slate-900 border border-amber-500/40 text-amber-200 rounded-xl px-3 py-2 text-xs placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400" />
         </div>
-        <div>
-          <label for="activity">ประเภทกิจกรรม</label>
-          <select id="activity">
-            <option value="วิ่งกลางแจ้ง">วิ่งกลางแจ้ง</option>
-            <option value="เดิน/วิ่งลู่">เดิน/วิ่งลู่ (Treadmill)</option>
-            <option value="เดินเร็ว">เดินเร็ว</option>
-            <option value="เวท/Kettlebell">เวท / Kettlebell</option>
+        <div class="flex gap-2">
+          <button type="button" id="onboardingPickAvatarBtn" onclick="openOnboardingAvatarPicker()" class="flex-1 py-2 rounded-xl bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/45 text-violet-100 text-xs font-semibold transition">
+            🖼️ เลือกรูป Avatar
+          </button>
+          <button type="button" onclick="applyTypedMemberAndSetDefault()" id="applyMemberBtn" class="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold shadow transition">
+            ✅ ตกลง & ตั้งเป็นค่าเริ่มต้น
+          </button>
+        </div>
+        <p id="memberHint" class="text-[11px] text-slate-400 px-0.5 text-center">
+          เพิ่ม หรือ เลือกชื่อ กรอกสมญานาม/Motto เลือกเพศ เลือกรูป แล้วกด "ตกลง &amp; ตั้งเป็นค่าเริ่มต้น"
+        </p>
+      </div>
+    </div>
+
+    <div id="mainAppSections" class="space-y-2.5 sm:space-y-4">
+      <!-- Step 2: Upload Image -->
+      <div class="space-y-1.5">
+        <label class="text-xs font-semibold text-slate-200">2. เลือกหรือถ่ายรูปสรุปผล</label>
+        <div id="dropZone" class="flex flex-col items-center justify-center w-full h-28 sm:h-36 border-2 border-dashed border-slate-700 hover:border-emerald-500 rounded-xl bg-slate-800/50 transition overflow-hidden relative">
+          <div id="uploadPrompt" class="flex flex-col items-center justify-center p-2 text-center space-y-1.5">
+            <p class="text-[11px] text-slate-400">Huawei Health, Amazfit, Strava, Garmin, Apple Watch</p>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="document.getElementById('imageInput').click()" class="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-100 text-[11px] font-medium transition">
+                🖼️ เลือกรูปภาพ
+              </button>
+              <button type="button" onclick="document.getElementById('cameraInput').click()" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-[11px] font-medium transition">
+                📷 ถ่ายรูป
+              </button>
+            </div>
+          </div>
+          <img id="previewImg" class="hidden w-full h-full object-contain bg-black/40" alt="ตัวอย่างรูปภาพ" />
+          <div id="changePhotoBar" class="hidden absolute bottom-2 right-2 flex gap-1.5">
+            <button type="button" onclick="document.getElementById('imageInput').click()" class="px-2.5 py-1 rounded-lg bg-slate-900/85 hover:bg-slate-800 text-white text-[11px] border border-slate-600">🖼️ เปลี่ยนรูป</button>
+            <button type="button" onclick="document.getElementById('cameraInput').click()" class="px-2.5 py-1 rounded-lg bg-emerald-950/85 hover:bg-emerald-900 text-emerald-300 text-[11px] border border-emerald-500/40">📷 ถ่ายใหม่</button>
+          </div>
+          <input id="imageInput" type="file" accept="image/*" class="hidden" onchange="handleImageSelect(event)" />
+          <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleImageSelect(event)" />
+        </div>
+        <div id="ocrStatusBar" class="hidden flex items-center justify-between gap-2 bg-slate-800/80 border border-slate-700 rounded-xl px-3 py-2 text-[11px]">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="ocrSpinner" class="inline-block w-3 h-3 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin shrink-0"></span>
+            <span id="ocrText" class="text-slate-300 truncate">กำลังอ่านตัวเลขจากรูปภาพ...</span>
+          </div>
+          <button type="button" id="rescanBtn" onclick="runOcrOnCurrentImage()" class="hidden shrink-0 text-emerald-400 hover:underline font-medium">สแกนใหม่</button>
+        </div>
+      </div>
+
+      <!-- Optional Quick Data + Date -->
+      <div class="space-y-2.5 text-xs">
+        <div class="space-y-1">
+          <label for="dateInput" class="block text-[11px] font-semibold text-slate-300">📅 วัน / เดือน / ปี</label>
+          <input id="dateInput" type="date" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div class="space-y-1">
+          <label for="activityInput" class="block text-[11px] font-semibold text-slate-300">🏅 กิจกรรม</label>
+          <select id="activityInput" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="" disabled selected hidden>ระบุกิจกรรม</option>
+            <option value="วิ่ง">วิ่ง</option>
+            <option value="เดิน">เดิน</option>
             <option value="ปั่นจักรยาน">ปั่นจักรยาน</option>
             <option value="ว่ายน้ำ">ว่ายน้ำ</option>
-            <option value="โยคะ/ยืดเหยียด">โยคะ / ยืดเหยียด</option>
+            <option value="เวทเทรนนิ่ง/เคตเทิลเบล">เวทเทรนนิ่ง / เคตเทิลเบล</option>
+            <option value="โยคะ/พิลาทิส/ยืดเหยียด">โยคะ / พิลาทิส / ยืดเหยียด</option>
             <option value="อื่นๆ">อื่นๆ</option>
           </select>
         </div>
-        <div>
-          <label for="duration">ระยะเวลา (ชม.:นาที:วินาที หรือ นาที:วินาที)</label>
-          <input type="text" id="duration" placeholder="เช่น 00:52:07">
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="space-y-1">
+            <label for="distInput" class="block text-[11px] font-semibold text-sky-300">🏃 ระยะทาง (กม.)</label>
+            <input id="distInput" type="number" step="0.01" placeholder="เช่น 5.20" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div class="space-y-1">
+            <label for="kcalInput" class="block text-[11px] font-semibold text-amber-300">🔥 แคลอรี่ (kcal)</label>
+            <input id="kcalInput" type="number" placeholder="เช่น 320" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
         </div>
-        <div>
-          <label for="calories">Kcal burned</label>
-          <input type="number" id="calories" min="0" placeholder="เช่น 365">
+
+        <div class="bg-slate-800/70 border border-teal-500/35 rounded-xl p-2.5 space-y-1.5">
+          <div class="text-[11px] font-semibold text-teal-300">⏱️ เวลาออกกำลังกาย</div>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="space-y-0.5">
+              <label for="timeHrInput" class="block text-[10px] text-center text-slate-400">ชั่วโมง</label>
+              <input id="timeHrInput" type="number" min="0" max="23" placeholder="0" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-center text-sm font-bold text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-teal-500 tabular-nums" />
+            </div>
+            <div class="space-y-0.5">
+              <label for="timeMinInput" class="block text-[10px] text-center text-slate-400">นาที</label>
+              <input id="timeMinInput" type="number" min="0" max="59" placeholder="00" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-center text-sm font-bold text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-teal-500 tabular-nums" />
+            </div>
+            <div class="space-y-0.5">
+              <label for="timeSecInput" class="block text-[10px] text-center text-slate-400">วินาที</label>
+              <input id="timeSecInput" type="number" min="0" max="59" placeholder="00" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-center text-sm font-bold text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-teal-500 tabular-nums" />
+            </div>
+          </div>
+          <input id="timeInput" type="hidden" />
         </div>
-        <div>
-          <label for="distance">ระยะทาง (กม.)</label>
-          <input type="number" id="distance" step="0.01" min="0" placeholder="เช่น 5.12">
-        </div>
-        <div>
-          <label for="pace">Pace (นาที/กม.)</label>
-          <input type="text" id="pace" placeholder="เช่น 10:11">
-        </div>
-        <div>
-          <label for="hr">HR เฉลี่ย (bpm)</label>
-          <input type="number" id="hr" min="0" max="240" placeholder="เช่น 125">
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <input id="paceInput" type="text" placeholder="Pace (เช่น 9:57)" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input id="hrInput" type="number" placeholder="HR เฉลี่ย (bpm)" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
       </div>
 
-      <div style="margin-top:10px;">
-        <label for="screenshot">แนบรูปหน้าจอสรุปผล (Optional)</label>
-        <input type="file" id="screenshot" accept="image/*" onchange="previewImage(event)">
-        <div class="preview-box" id="img-preview">ยังไม่ได้เลือกรูปภาพ</div>
+      <button id="submitBtn" onclick="submitWorkout()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition active:scale-[0.98]">
+        ส่งข้อมูลการออกกำลังกาย
+      </button>
+
+      <div id="statusMsg" class="hidden text-center text-xs rounded-xl p-3"></div>
+
+      <div class="pt-1.5 border-t border-slate-800 space-y-1.5">
+        <button type="button" onclick="openCompareModal('alltable')" class="w-full py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold transition">
+          📋 ตารางรวมเปรียบเทียบทุกคน (ฐานข้อมูลกลาง)
+        </button>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" onclick="openCompareModal('personal')" class="px-1.5 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-[10px] font-semibold transition">
+            👤 ส่วนบุคคล
+          </button>
+          <button type="button" onclick="openCompareModal('group')" class="px-1.5 py-1.5 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/30 text-violet-300 text-[10px] font-semibold transition">
+            👥 แยกชาย/หญิง
+          </button>
+          <button type="button" onclick="openCompareModal('infographic')" class="px-1.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-[10px] font-semibold transition">
+            📊 Infographic
+          </button>
+        </div>
       </div>
 
-      <div style="margin-top:10px;">
-        <label for="note">หมายเหตุ / สถานที่</label>
-        <input type="text" id="note" placeholder="เช่น บึงแก่นนคร, ลู่วิ่งที่บ้าน">
-      </div>
-
-      <div style="margin-top:14px;">
-        <button class="btn btn-primary" onclick="saveRecord()">💾 ส่งข้อมูลการออกกำลังกาย</button>
-      </div>
-      <div id="form-status" class="status"></div>
+      <p class="text-[11px] text-center text-slate-500">
+        ระบบป้องกันข้อมูลซ้ำอัตโนมัติ • บันทึกแล้ว <span id="savedCount">0</span> รายการในเครื่องนี้
+      </p>
     </div>
+  </div>
 
-    <!-- TAB 2: OVERALL LEADERBOARD -->
-    <div id="tab-overall" class="card hidden">
-      <h2>🏆 ตารางรวมเปรียบเทียบทุกคน</h2>
-      <p class="info-note">เรียงอันดับตาม: 1) ผลรวมเวลาที่ทำกิจกรรม → 2) จำนวนครั้งที่ส่ง → 3) Kcal burned → 4) ระยะทาง</p>
-      <div class="grid-4" style="margin-bottom:12px;">
-        <div class="stat-box"><div class="val" id="ov-members">0</div><div class="lbl">สมาชิกที่ส่ง</div></div>
-        <div class="stat-box"><div class="val" id="ov-time">00:00:00</div><div class="lbl">เวลารวมทั้งหมด</div></div>
-        <div class="stat-box"><div class="val" id="ov-count">0</div><div class="lbl">จำนวนครั้งรวม</div></div>
-        <div class="stat-box"><div class="val" id="ov-cal">0</div><div class="lbl">Kcal รวม</div></div>
+  <!-- Comparison Modal -->
+  <div id="compareModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl max-h-[90vh] bg-slate-900 border border-slate-700 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800">
+        <h2 id="modalTitle" class="text-base font-bold text-white">สรุปผลการเปรียบเทียบ</h2>
+        <button type="button" onclick="closeCompareModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">✕</button>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>อันดับ</th>
-              <th>ชื่อ</th>
-              <th>เพศ</th>
-              <th class="num">เวลารวม</th>
-              <th class="num">ครั้ง</th>
-              <th class="num">Kcal</th>
-              <th class="num">ระยะทาง (กม.)</th>
-            </tr>
-          </thead>
-          <tbody id="overall-body"></tbody>
-        </table>
+      <div class="flex flex-wrap items-center justify-between gap-2 px-5 pt-3">
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="openCompareModal('alltable')" id="tabAllTable" class="px-3 py-1.5 rounded-xl text-xs font-medium border transition">📋 ตารางรวมทุกคน</button>
+          <button type="button" onclick="openCompareModal('personal')" id="tabPersonal" class="px-3 py-1.5 rounded-xl text-xs font-medium border transition">👤 ส่วนบุคคล</button>
+          <button type="button" onclick="openCompareModal('group')" id="tabGroup" class="px-3 py-1.5 rounded-xl text-xs font-medium border transition">👥 แยกชาย/หญิง</button>
+          <button type="button" onclick="openCompareModal('infographic')" id="tabInfographic" class="px-3 py-1.5 rounded-xl text-xs font-medium border transition">📊 Infographic</button>
+        </div>
+        <button type="button" onclick="refreshModalCloud()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] text-emerald-300 font-medium transition">🔄 ซิงค์ชีตกลาง</button>
       </div>
+      <div id="modalBody" class="p-5 overflow-y-auto space-y-4 text-sm"></div>
     </div>
+  </div>
 
-    <!-- TAB 3: GENDER LEADERBOARD -->
-    <div id="tab-gender" class="hidden">
-      <div class="card section-male">
-        <h2 style="color:var(--male);">👨 กลุ่มชาย</h2>
-        <p class="info-note">เรียงอันดับตาม: เวลารวม → จำนวนครั้งที่ส่ง → Kcal burned → ระยะทาง</p>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>อันดับ</th>
-                <th>ชื่อ</th>
-                <th class="num">เวลารวม</th>
-                <th class="num">ครั้ง</th>
-                <th class="num">Kcal</th>
-                <th class="num">ระยะทาง (กม.)</th>
-              </tr>
-            </thead>
-            <tbody id="male-body"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card section-female">
-        <h2 style="color:var(--female);">👩 กลุ่มหญิง</h2>
-        <p class="info-note">เรียงอันดับตาม: เวลารวม → จำนวนครั้งที่ส่ง → Kcal burned → ระยะทาง</p>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>อันดับ</th>
-                <th>ชื่อ</th>
-                <th class="num">เวลารวม</th>
-                <th class="num">ครั้ง</th>
-                <th class="num">Kcal</th>
-                <th class="num">ระยะทาง (กม.)</th>
-              </tr>
-            </thead>
-            <tbody id="female-body"></tbody>
-          </table>
-        </div>
-      </div>
+  <!-- Admin Popup Modal -->
+  <div id="adminPopupModal" class="hidden fixed inset-0 z-[70] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 pointer-events-none">
+    <div class="bg-slate-900 border border-rose-500/60 rounded-2xl px-6 py-4 shadow-2xl text-center space-y-1">
+      <div class="text-sm font-bold text-rose-300">เฉพาะ admin เท่านั้น</div>
+      <div class="text-[11px] text-slate-400">ปิดอัตโนมัติใน 3 วินาที</div>
     </div>
+  </div>
 
-    <!-- TAB 4: INFOGRAPHIC -->
-    <div id="tab-infographic" class="hidden">
-      <div class="card">
-        <h2>
-          <span>📊 Infographic เปรียบเทียบแยกชาย / หญิง</span>
-          <button class="btn btn-secondary btn-sm no-print" onclick="window.print()">🖨️ พิมพ์ / PDF</button>
-        </h2>
-        <div id="info-period-subtitle" class="info-note"></div>
-        <div class="grid-2" id="info-summary-cards"></div>
+  <!-- Period Settings Modal -->
+  <div id="periodModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-slate-900 border border-amber-500/40 rounded-3xl shadow-2xl p-5 space-y-4 text-xs">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-amber-300">📅 กำหนดช่วงเวลาส่งข้อมูล</h3>
+        <button type="button" onclick="closePeriodModal()" class="w-7 h-7 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">✕</button>
       </div>
-      <div class="grid-2">
-        <div class="card section-male">
-          <h2 style="color:var(--male);">👨 กลุ่มชาย — กราฟอันดับ</h2>
-          <div id="info-male-charts"></div>
+      <p class="text-[11px] text-slate-400">ระบบจะบล็อกการส่งข้อมูลนอกช่วงเวลาที่กำหนด และสรุปผลเฉพาะรายการในช่วงเวลานี้เท่านั้น</p>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-[11px] text-slate-300 mb-1">วันเริ่มต้น</label>
+          <input id="periodStartInput" type="date" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
         </div>
-        <div class="card section-female">
-          <h2 style="color:var(--female);">👩 กลุ่มหญิง — กราฟอันดับ</h2>
-          <div id="info-female-charts"></div>
+        <div>
+          <label class="block text-[11px] text-slate-300 mb-1">วันสิ้นสุด</label>
+          <input id="periodEndInput" type="date" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
         </div>
+        <div>
+          <label class="block text-[11px] text-slate-300 mb-1">รหัสยืนยัน (888)</label>
+          <input id="periodPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="ป้อนรหัส 888" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+      </div>
+      <p id="periodStatusMsg" class="text-[11px] text-slate-400 min-h-[1rem]"></p>
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="clearPeriodWithPin()" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-rose-600/80 border border-slate-700 text-slate-200 font-medium transition">ล้างช่วงเวลา</button>
+        <button type="button" onclick="savePeriodWithPin()" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition">ยืนยันบันทึก</button>
       </div>
     </div>
+  </div>
 
-    <!-- TAB 5: PERSONAL -->
-    <div id="tab-personal" class="card hidden">
-      <h2>👤 ข้อมูลส่วนบุคคล</h2>
-      <div class="grid-2" style="margin-bottom:12px;">
-        <div>
-          <label for="personal-member">เลือกสมาชิก</label>
-          <select id="personal-member" onchange="renderPersonal()"></select>
-        </div>
-        <div>
-          <label for="personal-sort">ลำดับการส่งกิจกรรม</label>
-          <select id="personal-sort" onchange="renderPersonal()">
-            <option value="desc">ล่าสุด → เก่าสุด</option>
-            <option value="asc">เก่าสุด → ล่าสุด</option>
-          </select>
-        </div>
+  <!-- Success & Encouragement Popup Modal -->
+  <div id="encouragementModal" class="hidden fixed inset-0 z-[80] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-gradient-to-br from-emerald-950 via-slate-900 to-indigo-950 border-2 border-emerald-400/70 rounded-3xl shadow-2xl p-6 text-center space-y-4">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-emerald-500/20 border border-emerald-400/60 text-3xl animate-bounce">🎉</div>
+      <div class="space-y-1">
+        <div class="text-base font-extrabold text-emerald-300">บันทึกข้อมูลเรียบร้อยแล้ว!</div>
+        <div id="encourageSavedMsg" class="text-xs text-slate-200 leading-relaxed"></div>
       </div>
-      <div class="grid-4" style="margin-bottom:12px;">
-        <div class="stat-box"><div class="val" id="p-time">00:00:00</div><div class="lbl">เวลารวม</div></div>
-        <div class="stat-box"><div class="val" id="p-count">0</div><div class="lbl">จำนวนครั้ง</div></div>
-        <div class="stat-box"><div class="val" id="p-cal">0</div><div class="lbl">Kcal รวม</div></div>
-        <div class="stat-box"><div class="val" id="p-dist">0.00</div><div class="lbl">ระยะทาง (กม.)</div></div>
+      <div class="bg-white border-2 border-slate-300 rounded-2xl px-4 py-5 shadow-lg">
+        <div id="encourageQuoteText" class="encourage-quote-font text-xl sm:text-2xl font-extrabold leading-relaxed tracking-wide"></div>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>ลำดับ</th>
-              <th>วันที่กิจกรรม</th>
-              <th>ประเภท</th>
-              <th class="num">เวลา</th>
-              <th class="num">Kcal</th>
-              <th class="num">กม.</th>
-              <th class="no-print">จัดการ</th>
-            </tr>
-          </thead>
-          <tbody id="personal-body"></tbody>
-        </table>
+      <div class="space-y-2 pt-1">
+        <div class="text-[11px] text-slate-300 tabular-nums">
+          กลับสู่หน้าหลักอัตโนมัติใน <span id="encourageCountdown" class="font-extrabold text-amber-300">10</span> วินาที
+        </div>
+        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+          <div id="encourageProgressBar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-300 to-sky-400 transition-all duration-1000 ease-linear" style="width:100%"></div>
+        </div>
+        <button type="button" onclick="closeEncouragementModal()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow transition">
+          กลับหน้าหลักทันที
+        </button>
       </div>
     </div>
+  </div>
 
-    <!-- TAB 6: SETTINGS -->
-    <div id="tab-settings" class="card hidden">
-      <h2>⚙️ ตั้งค่าและจัดการข้อมูล</h2>
-      <div style="margin-bottom:14px;">
-        <label>เพิ่มสมาชิกใหม่</label>
-        <div class="grid-2" style="margin-bottom:6px;">
-          <input type="text" id="new-member-name" placeholder="ชื่อเล่นสมาชิก">
-          <select id="new-member-gender">
-            <option value="ชาย">ชาย</option>
-            <option value="หญิง">หญิง</option>
-          </select>
-        </div>
-        <button class="btn btn-secondary btn-sm" onclick="addMember()">+ เพิ่มสมาชิก</button>
+  <!-- Edit Personal Workout Entry Modal -->
+  <div id="editEntryModal" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-slate-900 border border-sky-500/40 rounded-3xl shadow-2xl p-5 space-y-3 text-xs">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-sky-300">✏️ แก้ไขรายการออกกำลังกาย</h3>
+        <button type="button" onclick="closeEditEntryModal()" class="w-7 h-7 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">✕</button>
       </div>
-
-      <div style="margin-bottom:14px;">
-        <label>จัดการข้อมูลสำรอง</label>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <button class="btn btn-secondary btn-sm" onclick="exportJSON()">⬇️ ส่งออก JSON</button>
-          <label class="btn btn-secondary btn-sm" style="margin:0;cursor:pointer;">
-            ⬆️ นำเข้า JSON
-            <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)">
-          </label>
-          <button class="btn btn-danger btn-sm" onclick="resetAllData()">🗑️ ล้างข้อมูลทั้งหมด (รหัส 88)</button>
+      <input type="hidden" id="editEntryId" />
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-[10px] text-slate-400 mb-1">วันที่</label>
+          <input id="editDate" type="date" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-2 text-white" />
+        </div>
+        <div>
+          <label class="block text-[10px] text-slate-400 mb-1">กิจกรรม</label>
+          <input id="editActivity" type="text" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-2 text-white" />
         </div>
       </div>
-      <div id="settings-status" class="status"></div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-[10px] text-slate-400 mb-1">ระยะทาง (กม.)</label>
+          <input id="editDist" type="number" step="0.01" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-2 text-white" />
+        </div>
+        <div>
+          <label class="block text-[10px] text-slate-400 mb-1">แคลอรี่ (kcal)</label>
+          <input id="editKcal" type="number" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-2 text-white" />
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <div>
+          <label class="block text-[10px] text-slate-400 mb-1">เวลา (mm:ss)</label>
+          <input id="editTime" type="text" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-2 py-2 text-white" />
+        </div>
+        <div>
+          <label class="block text-[10px] text-slate-400 mb-1">Pace</label>
+          <input id="editPace" type="text" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-2 py-2 text-white" />
+        </div>
+        <div>
+          <label class="block text-[10px] text-slate-400 mb-1">HR (bpm)</label>
+          <input id="editHr" type="number" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-2 py-2 text-white" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-[10px] text-slate-300 mb-1">ป้อนรหัสยืนยัน (88)</label>
+        <input id="editPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="รหัส 88" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white placeholder-slate-500" />
+      </div>
+      <p id="editEntryStatus" class="text-[11px] text-rose-400 min-h-[1rem]"></p>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeEditEntryModal()" class="px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-200">ยกเลิก</button>
+        <button type="button" onclick="confirmEditEntry()" class="flex-1 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold">ยืนยันแก้ไข</button>
+      </div>
     </div>
   </div>
 
   <script>
-    const DEFAULT_MEMBERS = [
-      { name: "เกี๊ยก", gender: "ชาย" },
-      { name: "แอ๊ด", gender: "ชาย" },
-      { name: "ล้ง", gender: "ชาย" },
-      { name: "แม้ว", gender: "หญิง" },
-      { name: "ตึ๊ง", gender: "ชาย" },
-      { name: "มู", gender: "ชาย" },
-      { name: "สัน", gender: "ชาย" },
-      { name: "ง้วน", gender: "ชาย" },
-      { name: "โต้ง", gender: "ชาย" },
-      { name: "แด๊ก", gender: "ชาย" },
-      { name: "เจี๊ยบ", gender: "หญิง" },
-      { name: "ยาย", gender: "หญิง" },
-      { name: "ช้าง", gender: "ชาย" },
-      { name: "อิ้ว", gender: "หญิง" },
-      { name: "หลี", gender: "หญิง" },
-      { name: "กิ๋น", gender: "ชาย" },
-      { name: "น้อง", gender: "หญิง" },
-      { name: "ป้อ", gender: "ชาย" },
-      { name: "รงค์", gender: "ชาย" },
-      { name: "ป๊อก", gender: "ชาย" }
+    const INITIAL_MEMBERS = [
+      { name: 'เกี๊ยก', gender: 'M' }, { name: 'แอ๊ด', gender: 'M' },
+      { name: 'ล้ง', gender: 'M' },   { name: 'แม้ว', gender: 'M' },
+      { name: 'ตึ๊ง', gender: 'M' },   { name: 'มู', gender: 'M' },
+      { name: 'สัน', gender: 'M' },   { name: 'ง้วน', gender: 'M' },
+      { name: 'โต้ง', gender: 'M' },  { name: 'แด๊ก', gender: 'M' },
+      { name: 'เจี๊ยบ', gender: 'F' }, { name: 'ยาย', gender: 'F' },
+      { name: 'ช้าง', gender: 'F' },  { name: 'อิ้ว', gender: 'F' },
+      { name: 'หลี', gender: 'F' },   { name: 'กิ๋น', gender: 'F' },
+      { name: 'น้อง', gender: 'F' },  { name: 'ป้อ', gender: 'F' }
     ];
 
-    const STORAGE_KEY = "med8kku_workouts_v26";
-    const LEGACY_STORAGE_KEY = "med8kku_workouts_v25";
-    const MEMBERS_KEY = "med8kku_members_v26";
-    const COMP_WINDOW_KEY = "med8kku_comp_window_v26";
+    const AVATAR_COLORS = [
+      '#0ea5e9', '#f97316', '#10b981', '#8b5cf6', '#ec4899', '#6366f1',
+      '#14b8a6', '#f43f5e', '#3b82f6', '#eab308', '#06b6d4', '#a855f7',
+      '#22c55e', '#ef4444', '#f59e0b', '#64748b', '#d946ef', '#0284c7'
+    ];
 
-    let periodMode = "monthly"; // 'competition' | 'monthly' | 'all'
+    const SYNC_URL_KEY = 'med8kku_sheets_webapp_url_v1';
+    const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycbxXb3orTBUUnTRnIBIEBzW7hT23LIbJid5vA2tswzIqtilrO1vocqxvPryHNIh9FUS3/exec';
+    let currentModalTab = 'alltable';
 
-    function getCurrentMonthStr() {
-      const now = new Date();
-      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    const MEMBERS_KEY = 'med8kku_members_list_v5';
+    const DEFAULT_USER_KEY = 'med8kku_default_user';
+    const AVATAR_LIBRARY_KEY = 'med8kku_avatar_library';
+    const MEMBER_AVATAR_MAP_KEY = 'med8kku_member_avatar_map';
+    const MEMBER_MOTTO_MAP_KEY = 'med8kku_member_motto_map_v1';
+    const SUBMISSIONS_KEY = 'med8kku_shortcut_submissions_v5';
+    const PERIOD_KEY = 'med8kku_active_period_v1';
+    const PERIOD_PIN = '888';
+    const ENTRY_PIN = '88';
+    const DEFAULT_PERIOD = { start: '2026-12-01', end: '2027-01-31' };
+
+    let members = [];
+    let avatarLibrary = [];
+    let memberAvatarMap = {};
+    let memberMottoMap = {};
+    let selectedUser = '';
+    let selectedImageData = null;
+
+    function getMemberMotto(name) {
+      if (!name) return '';
+      return String(memberMottoMap[name] || '').trim();
     }
 
-    function getMembers() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(MEMBERS_KEY) || "null");
-        if (Array.isArray(saved) && saved.length) return saved;
-      } catch {}
-      return [...DEFAULT_MEMBERS];
+    function setMemberMotto(name, motto) {
+      const cleanName = String(name || '').trim();
+      if (!cleanName) return;
+      const cleanMotto = String(motto || '').trim();
+      if (cleanMotto) {
+        memberMottoMap[cleanName] = cleanMotto;
+      } else {
+        delete memberMottoMap[cleanName];
+      }
+      saveMemberMottoMap();
     }
 
-    function saveMembers(list) {
-      localStorage.setItem(MEMBERS_KEY, JSON.stringify(list));
-    }
-
-    function getGenderMap() {
-      const map = {};
-      getMembers().forEach(m => { map[m.name] = m.gender; });
-      return map;
-    }
-
-    function getCompWindow() {
-      try {
-        return JSON.parse(localStorage.getItem(COMP_WINDOW_KEY) || "null");
-      } catch {
-        return null;
+    function toggleMottoEditor(forceState) {
+      const editor = document.getElementById('quickMottoEditor');
+      const input = document.getElementById('quickMottoInput');
+      if (!editor || !selectedUser) return;
+      const nextOpen = typeof forceState === 'boolean' ? forceState : editor.classList.contains('hidden');
+      editor.classList.toggle('hidden', !nextOpen);
+      if (nextOpen && input) {
+        input.value = getMemberMotto(selectedUser);
+        input.focus();
       }
     }
 
-    function saveCompWindow(win) {
-      if (!win) localStorage.removeItem(COMP_WINDOW_KEY);
-      else localStorage.setItem(COMP_WINDOW_KEY, JSON.stringify(win));
+    function saveQuickMotto() {
+      if (!selectedUser) return;
+      const input = document.getElementById('quickMottoInput');
+      const motto = (input?.value || '').trim();
+      setMemberMotto(selectedUser, motto);
+      pushMemberToCloud(selectedUser, getMemberObj(selectedUser).gender, motto);
+      toggleMottoEditor(false);
+      renderActiveUserBox();
+      showStatus(motto ? `บันทึกสมญานาม/Motto ของ "${selectedUser}" เรียบร้อยแล้ว` : `ล้างสมญานาม/Motto ของ "${selectedUser}" แล้ว`);
     }
 
-    function getRecords() {
+    function getSyncUrl() {
+      return (localStorage.getItem(SYNC_URL_KEY) || DEFAULT_SYNC_URL).trim();
+    }
+
+    function isAdminSyncUser() {
+      return (selectedUser || '').trim() === 'แด๊ก';
+    }
+
+    function updateSyncUiVisibility() {
+      const allow = isAdminSyncUser();
+      const toggleBtn = document.getElementById('syncSettingsToggleBtn');
+      const panel = document.getElementById('syncSettingsPanel');
+      if (toggleBtn) toggleBtn.classList.toggle('hidden', !allow);
+      if (!allow && panel) panel.classList.add('hidden');
+    }
+
+    function toggleSyncSettings() {
+      if (!isAdminSyncUser()) {
+        showAdminOnlyPopup();
+        return;
+      }
+      const panel = document.getElementById('syncSettingsPanel');
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) {
+        document.getElementById('syncUrlInput').value = getSyncUrl();
+        updateSyncBadge();
+      }
+    }
+
+    function updateSyncBadge() {
+      const url = getSyncUrl();
+      const dot = document.getElementById('syncBadgeDot');
+      const text = document.getElementById('syncBadgeText');
+      const status = document.getElementById('syncStatusText');
+      if (url) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        text.textContent = 'เชื่อมต่อชีตกลางแล้ว';
+        if (status) status.textContent = 'พร้อมซิงค์ข้อมูลกับ Google Sheets';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+        text.textContent = 'ฐานข้อมูลกลาง (Sheets)';
+        if (status) status.textContent = 'โหมดออฟไลน์ (เครื่องนี้เท่านั้น)';
+      }
+    }
+
+    function saveSyncUrl() {
+      const url = document.getElementById('syncUrlInput').value.trim();
+      if (!url || !/^https:\/\/script\.google\.com\/macros\/s\//.test(url)) {
+        showStatus('กรุณาวาง Apps Script Web App URL ที่ขึ้นต้นด้วย https://script.google.com/macros/s/', true);
+        return;
+      }
+      localStorage.setItem(SYNC_URL_KEY, url);
+      updateSyncBadge();
+      syncFromCloud(true);
+    }
+
+    function clearSyncUrl() {
+      localStorage.removeItem(SYNC_URL_KEY);
+      document.getElementById('syncUrlInput').value = '';
+      updateSyncBadge();
+      showStatus('ยกเลิกการเชื่อมต่อฐานข้อมูลกลางแล้ว');
+    }
+
+    function getActivePeriodKey() {
+      const p = getActivePeriod();
+      if (!p) return '';
+      return `${p.start || 'start'}_${p.end || 'end'}`;
+    }
+
+    function copyAppsScriptTemplate() {
+      const scriptCode = `// รองรับ action: upsert_member พร้อมฟิลด์ motto ได้ตามต้องการ`;
+      navigator.clipboard?.writeText(scriptCode).then(() => {
+        showStatus('คัดลอกเทมเพลต Apps Script แล้ว');
+      }).catch(() => alert(scriptCode));
+    }
+
+    async function pushPeriodToCloud(periodObj) {
+      const url = getSyncUrl();
+      if (!url) return false;
       try {
-        const current = localStorage.getItem(STORAGE_KEY);
-        if (current !== null) return JSON.parse(current);
-        const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
-        if (legacy) {
-          const parsed = JSON.parse(legacy);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
-          return parsed;
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'set_period', period: periodObj || null })
+        });
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function pushMemberToCloud(name, gender, motto = '') {
+      const url = getSyncUrl();
+      if (!url || !name) return false;
+      const payload = JSON.stringify({
+        action: 'upsert_member',
+        name,
+        gender: gender === 'F' ? 'F' : 'M',
+        motto: String(motto || '').trim()
+      });
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: payload
+        });
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function pushEntryToCloud(entry, gender, action = 'upsert') {
+      const url = getSyncUrl();
+      if (!url) return false;
+      const periodKey = getActivePeriodKey();
+      const motto = getMemberMotto(entry.user);
+      const payload = JSON.stringify({ action, periodKey, entry: { ...entry, gender, motto, periodKey } });
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: payload
+        });
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function deleteEntryInCloud(id) {
+      const url = getSyncUrl();
+      if (!url) return false;
+      const periodKey = getActivePeriodKey();
+      const payload = JSON.stringify({ action: 'delete', periodKey, id });
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: payload
+        });
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function syncFromCloud(notify = false) {
+      const url = getSyncUrl();
+      if (!url) {
+        if (notify) showStatus('ยังไม่ได้ตั้งค่า Apps Script Web App URL', true);
+        return;
+      }
+      const statusEl = document.getElementById('syncStatusText');
+      if (statusEl) statusEl.textContent = 'กำลังบังคับดึงข้อมูลจากชีตกลาง...';
+      try {
+        const qs = new URLSearchParams({ t: String(Date.now()), allSheets: '1' });
+        const resp = await fetch(url + (url.includes('?') ? '&' : '?') + qs.toString(), { cache: 'no-store' });
+        const data = await resp.json();
+
+        if (data && Object.prototype.hasOwnProperty.call(data, 'period')) {
+          if (data.period && (data.period.start || data.period.end)) {
+            localStorage.setItem(PERIOD_KEY, JSON.stringify({
+              start: data.period.start || '',
+              end: data.period.end || ''
+            }));
+          }
+          updatePeriodBanner();
         }
-      } catch {}
-      return [];
+
+        const remoteEntries = Array.isArray(data?.entries) ? data.entries : [];
+        const map = new Map();
+        remoteEntries.forEach(item => {
+          const cleanUser = String(item?.user || '').trim();
+          if (!item || !cleanUser) return;
+          const key = String(item.id || `${cleanUser}_${item.date}_${item.distance}_${item.kcal}`);
+          map.set(key, {
+            id: Number(item.id) || item.id || Date.now(),
+            user: cleanUser,
+            date: String(item.date || '').slice(0, 10),
+            activity: item.activity || 'ออกกำลังกาย',
+            distance: item.distance === '' || item.distance === null ? null : Number(item.distance),
+            kcal: item.kcal === '' || item.kcal === null ? null : Number(item.kcal),
+            time: normalizeTimeValue(item.time),
+            pace: normalizeTimeValue(item.pace),
+            avgHr: item.avgHr === '' || item.avgHr === null ? null : Number(item.avgHr),
+            imgHash: item.imgHash || null,
+            hasImage: false,
+            timestamp: item.timestamp || new Date().toISOString()
+          });
+          if (item.motto && !memberMottoMap[cleanUser]) {
+            memberMottoMap[cleanUser] = String(item.motto).trim();
+          }
+        });
+
+        const cloudList = Array.from(map.values());
+        const localExisting = getSubmissions();
+        let finalList = cloudList;
+        if (cloudList.length === 0 && localExisting.length > 0) {
+          finalList = localExisting;
+        } else {
+          const mergedById = new Map();
+          cloudList.forEach(item => mergedById.set(String(item.id), item));
+          localExisting.forEach(item => {
+            const k = String(item.id);
+            if (!mergedById.has(k)) mergedById.set(k, item);
+          });
+          finalList = Array.from(mergedById.values());
+          localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(finalList));
+        }
+
+        const mergedMembersMap = new Map();
+        INITIAL_MEMBERS.forEach(m => mergedMembersMap.set(m.name, { ...m }));
+        members.forEach(m => mergedMembersMap.set(m.name, { ...m }));
+        if (data && data.members && typeof data.members === 'object') {
+          Object.entries(data.members).forEach(([mName, mGender]) => {
+            const cleanName = String(mName || '').trim();
+            if (cleanName) {
+              mergedMembersMap.set(cleanName, { name: cleanName, gender: mGender === 'F' ? 'F' : 'M' });
+            }
+          });
+        }
+        if (data && data.memberMottos && typeof data.memberMottos === 'object') {
+          Object.entries(data.memberMottos).forEach(([mName, motto]) => {
+            const cleanName = String(mName || '').trim();
+            if (cleanName && String(motto || '').trim()) {
+              memberMottoMap[cleanName] = String(motto).trim();
+            }
+          });
+        }
+        saveMemberMottoMap();
+        members = Array.from(mergedMembersMap.values());
+        saveMembers();
+        renderDatalist();
+        renderActiveUserBox();
+        updateSavedCount();
+        updatePeriodBanner();
+        if (notify) showStatus(`ซิงค์เรียบร้อย — รวม ${finalList.length} รายการ`);
+      } catch (e) {
+        if (statusEl) statusEl.textContent = 'ซิงค์ไม่สำเร็จ (ตรวจสอบสิทธิ์ Anyone ใน Web App)';
+        if (notify) showStatus('ดึงข้อมูลจากชีตกลางไม่สำเร็จ', true);
+      }
     }
 
-    function setRecords(records) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    async function refreshModalCloud() {
+      await syncFromCloud(true);
+      openCompareModal(currentModalTab);
     }
 
-    function parseDurationToSeconds(str) {
-      if (!str) return 0;
-      const s = String(str).trim();
-      const parts = s.split(":").map(Number);
-      if (parts.some(n => Number.isNaN(n))) return 0;
-      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
-      if (parts.length === 2) return parts[0] * 60 + parts[1];
-      if (parts.length === 1) return parts[0] * 60;
-      return 0;
+    function getActivePeriod() {
+      try {
+        const p = JSON.parse(localStorage.getItem(PERIOD_KEY) || 'null');
+        if (p && (p.start || p.end)) return p;
+      } catch (e) {}
+      return DEFAULT_PERIOD;
     }
 
-    function formatSeconds(sec) {
-      const total = Math.max(0, Math.round(sec || 0));
-      const h = Math.floor(total / 3600);
-      const m = Math.floor((total % 3600) / 60);
-      const s = total % 60;
-      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    function formatThaiDateShort(iso) {
+      if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '';
+      const [y, m, d] = iso.split('-');
+      return `${parseInt(d, 10)}/${parseInt(m, 10)}/${parseInt(y, 10) + 543}`;
     }
 
-    function showStatus(id, msg, isError = false) {
-      const el = document.getElementById(id);
-      el.textContent = msg;
-      el.className = "status " + (isError ? "err" : "ok");
-      setTimeout(() => { el.className = "status"; }, 3500);
+    function formatMinutesToHrMin(totalMins) {
+      if (!totalMins || totalMins <= 0) return '0 นาที';
+      const roundedTotal = Math.round(totalMins);
+      const hrs = Math.floor(roundedTotal / 60);
+      const mins = roundedTotal % 60;
+      if (hrs > 0 && mins > 0) return `${hrs} ชม. ${mins} น.`;
+      if (hrs > 0) return `${hrs} ชม.`;
+      return `${mins} นาที`;
     }
 
-    function populateMemberSelects() {
-      const members = getMembers();
-      const formSel = document.getElementById("member");
-      const personalSel = document.getElementById("personal-member");
-      const prevForm = formSel.value;
-      const prevPersonal = personalSel.value;
-      formSel.innerHTML = "";
-      personalSel.innerHTML = "";
+    function updateUserStatsBanner() {
+      const timeValEl = document.getElementById('statTimeVal');
+      const timeRankEl = document.getElementById('statTimeRank');
+      const kcalValEl = document.getElementById('statKcalVal');
+      const kcalRankEl = document.getElementById('statKcalRank');
+      const distValEl = document.getElementById('statRunWalkDistVal');
+      const distRankEl = document.getElementById('statRunWalkDistRank');
+      if (!timeValEl || !kcalValEl || !distValEl) return;
+
+      const list = getFilteredSubmissions();
+      const userStats = {};
+      list.forEach(item => {
+        const cleanUser = String(item?.user || '').trim();
+        if (!item || !cleanUser) return;
+        if (!userStats[cleanUser]) {
+          userStats[cleanUser] = { user: cleanUser, totalMins: 0, totalKcal: 0, runWalkDist: 0 };
+        }
+        const mins = parseDurationToMinutes(item.time);
+        if (mins && mins > 0) userStats[cleanUser].totalMins += mins;
+        if (item.kcal && item.kcal > 0) userStats[cleanUser].totalKcal += item.kcal;
+        const act = (item.activity || '').toLowerCase();
+        const isExcludedDist = /ปั่น|จักรยาน|cycl|bike|ว่าย|swim|เวท|weight|yoga|โยคะ/.test(act);
+        if (!isExcludedDist && item.distance && item.distance > 0) {
+          userStats[cleanUser].runWalkDist += item.distance;
+        }
+      });
+
+      const allArr = Object.values(userStats);
+      const totalParticipants = allArr.length;
+      if (!selectedUser) {
+        timeValEl.textContent = '-'; timeRankEl.textContent = 'อันดับ -';
+        kcalValEl.textContent = '-'; kcalRankEl.textContent = 'อันดับ -';
+        distValEl.textContent = '-'; distRankEl.textContent = 'อันดับ -';
+        return;
+      }
+
+      const myStat = userStats[selectedUser] || { totalMins: 0, totalKcal: 0, runWalkDist: 0 };
+      const getRank = (key, myVal) => {
+        if (!myVal || myVal <= 0 || totalParticipants === 0) return '-';
+        const higherCount = allArr.filter(u => u[key] > myVal).length;
+        return `อันดับ ${higherCount + 1}/${totalParticipants}`;
+      };
+
+      timeValEl.textContent = formatMinutesToHrMin(myStat.totalMins);
+      timeRankEl.textContent = getRank('totalMins', myStat.totalMins);
+      kcalValEl.textContent = `${myStat.totalKcal.toLocaleString()} kcal`;
+      kcalRankEl.textContent = getRank('totalKcal', myStat.totalKcal);
+      distValEl.textContent = `${myStat.runWalkDist.toFixed(2)} กม.`;
+      distRankEl.textContent = getRank('runWalkDist', myStat.runWalkDist);
+    }
+
+    function updateActivePeriodUserCount() {
+      const badge = document.getElementById('periodUserCountBadge');
+      if (!badge) return;
+      const activeUsers = new Set();
+      getFilteredSubmissions().forEach(item => {
+        const cleanUser = String(item?.user || '').trim();
+        if (cleanUser) activeUsers.add(cleanUser);
+      });
+      badge.textContent = `👥 ${activeUsers.size} คน`;
+      updateUserStatsBanner();
+    }
+
+    function updatePeriodBanner() {
+      const p = getActivePeriod();
+      const textEl = document.getElementById('periodDisplayText');
+      const remEl = document.getElementById('periodRemainingText');
+      const remBox = document.getElementById('periodRemainingBox');
+      if (!textEl) return;
+      updateActivePeriodUserCount();
+      if (!p) {
+        textEl.textContent = 'ยังไม่ได้กำหนดช่วงเวลา (แสดงทั้งหมด)';
+        if (remEl && remBox) {
+          remBox.className = 'flex items-center justify-center gap-1.5 h-9 px-2 rounded-xl bg-slate-700/40 border border-slate-600/50 text-slate-300 shadow-sm';
+          remEl.textContent = '⏳ แสดงทั้งหมด';
+        }
+        return;
+      }
+      textEl.textContent = `${p.start ? formatThaiDateShort(p.start) : 'ไม่จำกัด'} – ${p.end ? formatThaiDateShort(p.end) : 'ไม่จำกัด'}`;
+      if (!remEl || !remBox || !p.end) return;
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const [y, m, d] = p.end.split('-').map(Number);
+      const endDate = new Date(y, m - 1, d);
+      const daysLeft = Math.ceil((endDate - today) / 86400000);
+      if (daysLeft < 0) {
+        remBox.className = 'flex items-center justify-center gap-1.5 h-9 px-2 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-300 shadow-sm';
+        remEl.textContent = `⛔ หมดเวลาแล้ว`;
+      } else if (daysLeft === 0) {
+        remBox.className = 'flex items-center justify-center gap-1.5 h-9 px-2 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 shadow-sm';
+        remEl.textContent = '🔥 วันสุดท้ายแล้ว!';
+      } else {
+        remBox.className = 'flex items-center justify-center gap-1.5 h-9 px-2 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 shadow-sm';
+        remEl.textContent = `⏳ เหลืออีก ${daysLeft} วัน`;
+      }
+    }
+
+    let adminPopupTimer = null;
+    function showAdminOnlyPopup() {
+      closePeriodModal();
+      const modal = document.getElementById('adminPopupModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      if (adminPopupTimer) clearTimeout(adminPopupTimer);
+      adminPopupTimer = setTimeout(() => modal.classList.add('hidden'), 3000);
+    }
+
+    function openPeriodModal() {
+      const savedDefault = (localStorage.getItem(DEFAULT_USER_KEY) || '').trim();
+      if (savedDefault !== 'แด๊ก' || selectedUser !== 'แด๊ก') {
+        showAdminOnlyPopup();
+        return;
+      }
+      const p = getActivePeriod();
+      document.getElementById('periodStartInput').value = p?.start || '';
+      document.getElementById('periodEndInput').value = p?.end || '';
+      document.getElementById('periodPinInput').value = '';
+      document.getElementById('periodModal').classList.remove('hidden');
+    }
+
+    function closePeriodModal() {
+      document.getElementById('periodModal').classList.add('hidden');
+    }
+
+    function normalizeTimeValue(val) {
+      if (val === null || val === undefined || val === '') return null;
+      const s = String(val).trim().replace(/^'+/, '');
+      if (!s) return null;
+      if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(s)) {
+        const dt = new Date(s);
+        if (!isNaN(dt.getTime())) {
+          const h = dt.getHours(), m = dt.getMinutes(), sec = dt.getSeconds();
+          return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}` : `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+        }
+      }
+      return s;
+    }
+
+    function parseDurationToMinutes(timeStr) {
+      const normalized = normalizeTimeValue(timeStr);
+      if (!normalized) return null;
+      const parts = String(normalized).trim().split(':').map(Number);
+      if (parts.some(isNaN)) return null;
+      if (parts.length === 2) return parts[0] + parts[1] / 60;
+      if (parts.length === 3) return parts[0] * 60 + parts[1] + parts[2] / 60;
+      return null;
+    }
+
+    function parsePaceToMinPerKm(paceStr) {
+      if (!paceStr) return null;
+      const parts = String(paceStr).replace(/\s*\/km/i, '').trim().split(':').map(Number);
+      return parts.length === 2 && !parts.some(isNaN) ? parts[0] + parts[1] / 60 : null;
+    }
+
+    function validateWorkoutPlausibility({ distance, kcal, time, pace, avgHr, activity }) {
+      const act = (activity || '').toLowerCase();
+      const isRunOrWalk = /วิ่ง|เดิน|run|walk|treadmill/.test(act);
+      const isBike = /ปั่น|จักรยาน|cycl|bike/.test(act);
+      const mins = parseDurationToMinutes(time);
+      const paceMin = parsePaceToMinPerKm(pace);
+      if (distance !== null && (distance <= 0 || (!isBike && distance > 100) || (isBike && distance > 400))) return 'ระยะทางอยู่นอกวิสัย';
+      if (kcal !== null && (kcal < 0 || kcal > 8000)) return 'แคลอรี่อยู่นอกวิสัย';
+      if (avgHr !== null && (avgHr < 35 || avgHr > 220)) return 'HR อยู่นอกวิสัย';
+      if (paceMin !== null && isRunOrWalk && paceMin < 2.5) return 'Pace เร็วเกินวิสัย';
+      if (distance !== null && mins !== null && mins > 0 && isRunOrWalk && (distance / (mins / 60)) > 25) return 'ความเร็วเฉลี่ยสูงเกินวิสัย';
+      return null;
+    }
+
+    function loadData() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(MEMBERS_KEY) || '[]');
+        members = Array.isArray(stored) && stored.length > 0 ? stored : [...INITIAL_MEMBERS];
+      } catch (e) { members = [...INITIAL_MEMBERS]; }
+      try { avatarLibrary = JSON.parse(localStorage.getItem(AVATAR_LIBRARY_KEY) || '[]') || []; } catch (e) { avatarLibrary = []; }
+      try { memberAvatarMap = JSON.parse(localStorage.getItem(MEMBER_AVATAR_MAP_KEY) || '{}') || {}; } catch (e) { memberAvatarMap = {}; }
+      try { memberMottoMap = JSON.parse(localStorage.getItem(MEMBER_MOTTO_MAP_KEY) || '{}') || {}; } catch (e) { memberMottoMap = {}; }
+    }
+
+    function saveMembers() { localStorage.setItem(MEMBERS_KEY, JSON.stringify(members)); }
+    function saveAvatarLibrary() { localStorage.setItem(AVATAR_LIBRARY_KEY, JSON.stringify(avatarLibrary)); }
+    function saveMemberAvatarMap() { localStorage.setItem(MEMBER_AVATAR_MAP_KEY, JSON.stringify(memberAvatarMap)); }
+    function saveMemberMottoMap() { localStorage.setItem(MEMBER_MOTTO_MAP_KEY, JSON.stringify(memberMottoMap)); }
+
+    function getMemberObj(name) {
+      return members.find(m => m.name === name) || { name, gender: 'M' };
+    }
+
+    function getMemberColor(name) {
+      const idx = members.findIndex(m => m.name === name);
+      if (idx >= 0) return AVATAR_COLORS[idx % AVATAR_COLORS.length];
+      return '#0ea5e9';
+    }
+
+    const ICON_BASE_URL = 'icon/';
+    const ICON_EXT_CANDIDATES = ['PNG', 'png', 'jpg', 'JPG', 'jpeg', 'JPEG', 'webp', 'WEBP'];
+
+    function getGitHubIconUrl(name, extIdx = 0) {
+      if (!name || extIdx >= ICON_EXT_CANDIDATES.length) return '';
+      return `${ICON_BASE_URL}${encodeURIComponent(name)}.${ICON_EXT_CANDIDATES[extIdx]}`;
+    }
+
+    function handleGitHubIconError(imgEl) {
+      const user = imgEl.getAttribute('data-icon-user') || '';
+      const nextIdx = (parseInt(imgEl.getAttribute('data-ext-idx') || '0', 10)) + 1;
+      if (user && nextIdx < ICON_EXT_CANDIDATES.length) {
+        imgEl.setAttribute('data-ext-idx', String(nextIdx));
+        imgEl.src = getGitHubIconUrl(user, nextIdx);
+        return;
+      }
+      const parent = imgEl.parentElement;
+      if (parent) {
+        imgEl.remove();
+        parent.textContent = imgEl.getAttribute('data-fallback-char') || '?';
+      }
+    }
+
+    function renderAvatarHtml(name, sizeClass = 'w-8 h-8 text-xs') {
+      const color = getMemberColor(name);
+      const avatarId = memberAvatarMap[name];
+      const found = avatarId ? avatarLibrary.find(item => item.id === avatarId) : null;
+      if (found) {
+        return `<div class="${sizeClass} rounded-full overflow-hidden shrink-0 border border-slate-600"><img src="${found.dataUrl}" class="w-full h-full object-cover" alt="${name}" /></div>`;
+      }
+      const firstUrl = getGitHubIconUrl(name, 0);
+      const safeName = String(name || '').replace(/'/g, "\\'");
+      return `<div class="${sizeClass} rounded-full overflow-hidden shrink-0 flex items-center justify-center font-bold text-white border border-slate-600" style="background-color:${color}"><img src="${firstUrl}" data-icon-user="${safeName}" data-ext-idx="0" data-fallback-char="${(name || '?').charAt(0)}" onerror="handleGitHubIconError(this)" class="w-full h-full object-cover" alt="${name}" /></div>`;
+    }
+
+    function renderDatalist() {
+      const dl = document.getElementById('membersDatalist');
+      dl.innerHTML = '';
       members.forEach(m => {
-        const opt1 = document.createElement("option");
-        opt1.value = m.name;
-        opt1.textContent = `${m.name} (${m.gender})`;
-        formSel.appendChild(opt1);
-
-        const opt2 = document.createElement("option");
-        opt2.value = m.name;
-        opt2.textContent = `${m.name} (${m.gender})`;
-        personalSel.appendChild(opt2);
+        const opt = document.createElement('option');
+        opt.value = m.name;
+        dl.appendChild(opt);
       });
-      if (prevForm) formSel.value = prevForm;
-      if (prevPersonal) personalSel.value = prevPersonal;
+      updateActivePeriodUserCount();
     }
 
-    function updateCompBanner() {
-      const win = getCompWindow();
-      const el = document.getElementById("comp-banner-text");
-      if (win && win.start && win.end) {
-        el.innerHTML = `📅 ช่วงเวลาแข่งขัน: <b>${win.start}</b> ถึง <b>${win.end}</b>`;
-      } else {
-        el.textContent = `ยังไม่ได้กำหนดช่วงเวลาแข่งขัน — แสดงข้อมูลเดือนปัจจุบัน (${getCurrentMonthStr()}) เป็นค่าเริ่มต้น`;
-      }
-    }
-
-    function editCompetitionWindow() {
-      const code = prompt("กรุณาใส่รหัสยืนยัน (888) เพื่อตั้งค่าช่วงเวลาแข่งขัน:");
-      if (code !== "888") {
-        if (code !== null) alert("รหัสไม่ถูกต้อง");
+    function renderAvatarLibrary() {
+      const grid = document.getElementById('avatarLibraryGrid');
+      const emptyHint = document.getElementById('emptyLibraryHint');
+      const countEl = document.getElementById('libraryCount');
+      countEl.textContent = avatarLibrary.length;
+      grid.innerHTML = '';
+      if (avatarLibrary.length === 0) {
+        emptyHint.classList.remove('hidden');
         return;
       }
-      const current = getCompWindow() || { start: "", end: "" };
-      const start = prompt("วันเริ่มต้น (รูปแบบ YYYY-MM-DD) — เว้นว่างเพื่อล้าง:", current.start || "");
-      if (start === null) return;
-      if (!start.trim()) {
-        saveCompWindow(null);
-        periodMode = "monthly";
-        updateCompBanner();
-        updateFilterPills();
-        renderAllViews();
+      emptyHint.classList.add('hidden');
+      const activeAvatarId = selectedUser ? memberAvatarMap[selectedUser] : null;
+      avatarLibrary.forEach(item => {
+        const isSelected = activeAvatarId === item.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-full aspect-square rounded-full overflow-hidden border-2 transition ${isSelected ? 'border-emerald-400 ring-2 ring-emerald-500/40 scale-105' : 'border-slate-600 hover:border-emerald-400'}`;
+        btn.innerHTML = `<img src="${item.dataUrl}" class="w-full h-full object-cover" alt="Avatar" />`;
+        btn.onclick = () => {
+          if (!selectedUser) return;
+          memberAvatarMap[selectedUser] = item.id;
+          saveMemberAvatarMap();
+          renderAvatarLibrary();
+          renderActiveUserBox();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function toggleAvatarPicker() {
+      if (!selectedUser) {
+        showStatus('กรุณาเลือกหรือเพิ่มชื่อสมาชิกก่อนจัดการคลังรูป Avatar', true);
         return;
       }
-      const end = prompt("วันสิ้นสุด (รูปแบบ YYYY-MM-DD):", current.end || "");
-      if (end === null || !end.trim()) return;
-      saveCompWindow({ start: start.trim(), end: end.trim() });
-      periodMode = "competition";
-      updateCompBanner();
-      updateFilterPills();
-      renderAllViews();
+      document.getElementById('targetUserLabel').textContent = selectedUser;
+      const panel = document.getElementById('avatarPickerPanel');
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) renderAvatarLibrary();
     }
 
-    function setPeriodMode(mode) {
-      if (mode === "competition") {
-        const win = getCompWindow();
-        if (!win || !win.start || !win.end) {
-          alert("ยังไม่ได้กำหนดช่วงเวลาแข่งขัน — ระบบจะแสดงข้อมูลเดือนปัจจุบันเป็นค่าเริ่มต้น");
-          mode = "monthly";
-        }
-      }
-      periodMode = mode;
-      updateFilterPills();
-      renderAllViews();
-    }
-
-    function updateFilterPills() {
-      document.querySelectorAll(".pill-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.mode === periodMode);
-      });
-      document.getElementById("month-picker-wrap").classList.toggle("hidden", periodMode !== "monthly");
-    }
-
-    function getFilteredRecords() {
-      const all = getRecords();
-      const win = getCompWindow();
-      const month = document.getElementById("filter-month").value || getCurrentMonthStr();
-
-      if (periodMode === "competition" && win && win.start && win.end) {
-        return {
-          records: all.filter(r => r.date >= win.start && r.date <= win.end),
-          label: `ช่วงแข่งขัน: ${win.start} ถึง ${win.end}`
-        };
-      }
-      if (periodMode === "all") {
-        return {
-          records: all,
-          label: "ข้อมูลผลรวมทั้งหมดตั้งแต่เริ่ม"
-        };
-      }
-      // Default: monthly (current month)
-      return {
-        records: all.filter(r => (r.date || "").startsWith(month)),
-        label: `ข้อมูลรายเดือน: ${month}`
-      };
-    }
-
-    function aggregateByMember(records) {
-      const gMap = getGenderMap();
-      const agg = {};
-      records.forEach(r => {
-        const name = r.member;
-        if (!agg[name]) {
-          agg[name] = {
-            name,
-            gender: gMap[name] || "ชาย",
-            totalSec: 0,
-            count: 0,
-            totalCal: 0,
-            totalDist: 0
+    function resizeImageToDataUrl(file, maxSize = 240) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = new Image();
+          img.onload = function() {
+            const canvas = document.createElement('canvas');
+            let w = img.width, h = img.height;
+            if (w > h && w > maxSize) { h = Math.round((h * maxSize) / w); w = maxSize; }
+            else if (h >= w && h > maxSize) { w = Math.round((w * maxSize) / h); h = maxSize; }
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.8));
           };
-        }
-        agg[name].totalSec += parseDurationToSeconds(r.duration);
-        agg[name].count += 1;
-        agg[name].totalCal += Number(r.calories || 0);
-        agg[name].totalDist += Number(r.distance || 0);
-      });
-      return Object.values(agg).sort((a, b) => {
-        if (b.totalSec !== a.totalSec) return b.totalSec - a.totalSec;
-        if (b.count !== a.count) return b.count - a.count;
-        if (b.totalCal !== a.totalCal) return b.totalCal - a.totalCal;
-        return b.totalDist - a.totalDist;
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
       });
     }
 
-    function rankBadge(idx) {
-      if (idx === 0) return `<span class="rank-badge">🥇</span>`;
-      if (idx === 1) return `<span class="rank-badge">🥈</span>`;
-      if (idx === 2) return `<span class="rank-badge">🥉</span>`;
-      return `<span class="rank-badge">${idx + 1}</span>`;
-    }
-
-    function renderLeaderboardRows(tbodyId, list, includeGender) {
-      const tbody = document.getElementById(tbodyId);
-      tbody.innerHTML = "";
-      if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="${includeGender ? 7 : 6}" style="text-align:center;color:var(--muted);padding:16px;">ยังไม่มีข้อมูลในช่วงเวลานี้</td></tr>`;
-        return;
+    async function handleAddLibraryImages(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+      let lastId = null;
+      for (const file of files) {
+        const dataUrl = await resizeImageToDataUrl(file, 240);
+        const id = 'av_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+        avatarLibrary.push({ id, dataUrl });
+        lastId = id;
       }
-      list.forEach((m, idx) => {
-        const tr = document.createElement("tr");
-        const gTag = m.gender === "หญิง"
-          ? `<span class="gender-tag gender-female">หญิง</span>`
-          : `<span class="gender-tag gender-male">ชาย</span>`;
-        tr.innerHTML = `
-          <td>${rankBadge(idx)}</td>
-          <td><b>${m.name}</b></td>
-          ${includeGender ? `<td>${gTag}</td>` : ""}
-          <td class="num">${formatSeconds(m.totalSec)}</td>
-          <td class="num">${m.count}</td>
-          <td class="num">${m.totalCal.toLocaleString()}</td>
-          <td class="num">${m.totalDist.toFixed(2)}</td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    function renderBarSection(title, list, valueKey, formatFn, colorClass) {
-      const top = list.slice(0, 6);
-      if (!top.length) return `<div style="margin-bottom:12px;"><b>${title}</b><p class="info-note">ยังไม่มีข้อมูล</p></div>`;
-      const maxVal = Math.max(...top.map(x => x[valueKey] || 0), 1);
-      const rows = top.map((m, i) => {
-        const pct = Math.max(4, Math.round(((m[valueKey] || 0) / maxVal) * 100));
-        return `
-          <div class="bar-row">
-            <div class="bar-label">
-              <span>${i + 1}. ${m.name}</span>
-              <b>${formatFn(m[valueKey])}</b>
-            </div>
-            <div class="bar-track"><div class="${colorClass}" style="width:${pct}%"></div></div>
-          </div>
-        `;
-      }).join("");
-      return `<div style="margin-bottom:16px;"><div style="margin-bottom:6px;"><b>${title}</b></div>${rows}</div>`;
-    }
-
-    function renderAllViews() {
-      const { records, label } = getFilteredRecords();
-      document.getElementById("active-period-label").textContent = `กำลังแสดง: ${label}`;
-
-      const ranked = aggregateByMember(records);
-      const males = ranked.filter(x => x.gender === "ชาย");
-      const females = ranked.filter(x => x.gender === "หญิง");
-
-      // Overall summary
-      const totSec = ranked.reduce((s, x) => s + x.totalSec, 0);
-      const totCnt = ranked.reduce((s, x) => s + x.count, 0);
-      const totCal = ranked.reduce((s, x) => s + x.totalCal, 0);
-      document.getElementById("ov-members").textContent = ranked.length;
-      document.getElementById("ov-time").textContent = formatSeconds(totSec);
-      document.getElementById("ov-count").textContent = totCnt;
-      document.getElementById("ov-cal").textContent = totCal.toLocaleString();
-
-      renderLeaderboardRows("overall-body", ranked, true);
-      renderLeaderboardRows("male-body", males, false);
-      renderLeaderboardRows("female-body", females, false);
-
-      // Infographic
-      document.getElementById("info-period-subtitle").textContent = `${label} | เรียงตาม: เวลารวม → จำนวนครั้ง → Kcal → ระยะทาง`;
-      const mSum = {
-        members: males.length,
-        sec: males.reduce((s, x) => s + x.totalSec, 0),
-        cnt: males.reduce((s, x) => s + x.count, 0),
-        cal: males.reduce((s, x) => s + x.totalCal, 0),
-        dist: males.reduce((s, x) => s + x.totalDist, 0)
-      };
-      const fSum = {
-        members: females.length,
-        sec: females.reduce((s, x) => s + x.totalSec, 0),
-        cnt: females.reduce((s, x) => s + x.count, 0),
-        cal: females.reduce((s, x) => s + x.totalCal, 0),
-        dist: females.reduce((s, x) => s + x.totalDist, 0)
-      };
-      document.getElementById("info-summary-cards").innerHTML = `
-        <div class="stat-box" style="background:var(--male-soft);border-color:#bfdbfe;">
-          <div style="color:var(--male);font-size:1rem;"><b>👨 กลุ่มชาย (${mSum.members} คน)</b></div>
-          <div style="margin-top:6px;font-size:0.9rem;">
-            เวลา: <b>${formatSeconds(mSum.sec)}</b> | ครั้ง: <b>${mSum.cnt}</b><br/>
-            Kcal: <b>${mSum.cal.toLocaleString()}</b> | ระยะทาง: <b>${mSum.dist.toFixed(2)} กม.</b>
-          </div>
-        </div>
-        <div class="stat-box" style="background:var(--female-soft);border-color:#fbcfe8;">
-          <div style="color:var(--female);font-size:1rem;"><b>👩 กลุ่มหญิง (${fSum.members} คน)</b></div>
-          <div style="margin-top:6px;font-size:0.9rem;">
-            เวลา: <b>${formatSeconds(fSum.sec)}</b> | ครั้ง: <b>${fSum.cnt}</b><br/>
-            Kcal: <b>${fSum.cal.toLocaleString()}</b> | ระยะทาง: <b>${fSum.dist.toFixed(2)} กม.</b>
-          </div>
-        </div>
-      `;
-      document.getElementById("info-male-charts").innerHTML =
-        renderBarSection("⏱️ เวลารวม", males, "totalSec", formatSeconds, "bar-fill-male") +
-        renderBarSection("🔁 จำนวนครั้งที่ส่ง", males, "count", v => `${v} ครั้ง`, "bar-fill-male") +
-        renderBarSection("🔥 Kcal burned", males, "totalCal", v => `${v.toLocaleString()} kcal`, "bar-fill-male") +
-        renderBarSection("📏 ระยะทาง (กม.)", males, "totalDist", v => `${v.toFixed(2)} กม.`, "bar-fill-male");
-
-      document.getElementById("info-female-charts").innerHTML =
-        renderBarSection("⏱️ เวลารวม", females, "totalSec", formatSeconds, "bar-fill-female") +
-        renderBarSection("🔁 จำนวนครั้งที่ส่ง", females, "count", v => `${v} ครั้ง`, "bar-fill-female") +
-        renderBarSection("🔥 Kcal burned", females, "totalCal", v => `${v.toLocaleString()} kcal`, "bar-fill-female") +
-        renderBarSection("📏 ระยะทาง (กม.)", females, "totalDist", v => `${v.toFixed(2)} กม.`, "bar-fill-female");
-
-      renderPersonal();
-    }
-
-    function renderPersonal() {
-      const { records } = getFilteredRecords();
-      const target = document.getElementById("personal-member").value;
-      const sortOrder = document.getElementById("personal-sort").value;
-      let list = records.filter(r => r.member === target);
-
-      // Sort by submission order (id / createdAt timestamp)
-      list.sort((a, b) => {
-        const ta = a.createdAt || a.id || 0;
-        const tb = b.createdAt || b.id || 0;
-        return sortOrder === "asc" ? ta - tb : tb - ta;
-      });
-
-      const totSec = list.reduce((s, r) => s + parseDurationToSeconds(r.duration), 0);
-      const totCal = list.reduce((s, r) => s + Number(r.calories || 0), 0);
-      const totDist = list.reduce((s, r) => s + Number(r.distance || 0), 0);
-
-      document.getElementById("p-time").textContent = formatSeconds(totSec);
-      document.getElementById("p-count").textContent = list.length;
-      document.getElementById("p-cal").textContent = totCal.toLocaleString();
-      document.getElementById("p-dist").textContent = totDist.toFixed(2);
-
-      const tbody = document.getElementById("personal-body");
-      tbody.innerHTML = "";
-      if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:16px;">ยังไม่มีกิจกรรมของ ${target} ในช่วงเวลานี้</td></tr>`;
-        return;
+      saveAvatarLibrary();
+      if (selectedUser && lastId) {
+        memberAvatarMap[selectedUser] = lastId;
+        saveMemberAvatarMap();
       }
-      list.forEach((r, idx) => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${idx + 1}</td>
-          <td>${r.date || "-"}</td>
-          <td>${r.activity || "-"}</td>
-          <td class="num">${r.duration || "00:00:00"}</td>
-          <td class="num">${Number(r.calories || 0).toLocaleString()}</td>
-          <td class="num">${Number(r.distance || 0).toFixed(2)}</td>
-          <td class="no-print"><button class="btn btn-danger btn-sm" onclick="deleteRecord(${r.id})">ลบ</button></td>
-        `;
-        tbody.appendChild(tr);
-      });
+      renderAvatarLibrary();
+      renderActiveUserBox();
+      event.target.value = '';
     }
 
-    function switchTab(tab) {
-      ["form", "overall", "gender", "infographic", "personal", "settings"].forEach(t => {
-        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
-      });
-      document.querySelectorAll(".tab-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.tab === tab);
-      });
-      const showFilter = ["overall", "gender", "infographic", "personal"].includes(tab);
-      document.getElementById("shared-filter-bar").classList.toggle("hidden", !showFilter);
-      if (showFilter) renderAllViews();
-    }
-
-    function previewImage(event) {
-      const file = event.target.files[0];
-      const box = document.getElementById("img-preview");
-      if (!file) { box.innerHTML = "ยังไม่ได้เลือกรูปภาพ"; return; }
-      const reader = new FileReader();
-      reader.onload = e => { box.innerHTML = `<img src="${e.target.result}" alt="Preview">`; };
-      reader.readAsDataURL(file);
-    }
-
-    function saveRecord() {
-      const member = document.getElementById("member").value;
-      const date = document.getElementById("date").value;
-      const win = getCompWindow();
-      if (!date) {
-        showStatus("form-status", "กรุณาเลือกวันที่ออกกำลังกาย", true);
-        return;
-      }
-      if (win && win.start && win.end && (date < win.start || date > win.end)) {
-        showStatus("form-status", `วันที่ไม่อยู่ในช่วงเวลาแข่งขัน (${win.start} ถึง ${win.end})`, true);
-        return;
-      }
-
-      const now = Date.now();
-      const record = {
-        id: now,
-        createdAt: now,
-        member,
-        date,
-        activity: document.getElementById("activity").value,
-        distance: parseFloat(document.getElementById("distance").value) || 0,
-        duration: document.getElementById("duration").value.trim() || "00:00:00",
-        calories: parseInt(document.getElementById("calories").value, 10) || 0,
-        pace: document.getElementById("pace").value.trim(),
-        hr: parseInt(document.getElementById("hr").value, 10) || 0,
-        note: document.getElementById("note").value.trim()
-      };
-
-      const records = getRecords();
-      records.push(record);
-      setRecords(records);
-
-      document.getElementById("distance").value = "";
-      document.getElementById("duration").value = "";
-      document.getElementById("calories").value = "";
-      document.getElementById("pace").value = "";
-      document.getElementById("hr").value = "";
-      document.getElementById("note").value = "";
-      document.getElementById("screenshot").value = "";
-      document.getElementById("img-preview").innerHTML = "ยังไม่ได้เลือกรูปภาพ";
-
-      showStatus("form-status", `บันทึกข้อมูลของ ${record.member} เรียบร้อยแล้ว!`);
-      renderAllViews();
-    }
-
-    function deleteRecord(id) {
-      const code = prompt("กรุณาใส่รหัสยืนยัน (88) เพื่อลบรายการนี้:");
-      if (code !== "88") {
-        if (code !== null) alert("รหัสไม่ถูกต้อง ยกเลิกการลบ");
-        return;
-      }
-      const records = getRecords().filter(r => r.id !== id);
-      setRecords(records);
-      renderAllViews();
-    }
-
-    function addMember() {
-      const name = document.getElementById("new-member-name").value.trim();
-      const gender = document.getElementById("new-member-gender").value;
-      if (!name) return;
-      const list = getMembers();
-      if (!list.some(m => m.name === name)) {
-        list.push({ name, gender });
-        saveMembers(list);
-        populateMemberSelects();
-        showStatus("settings-status", `เพิ่มสมาชิก "${name}" (${gender}) เรียบร้อยแล้ว`);
-      } else {
-        showStatus("settings-status", `มีชื่อ "${name}" อยู่แล้ว`, true);
-      }
-      document.getElementById("new-member-name").value = "";
-    }
-
-    function resetAllData() {
-      const code = prompt("กรุณาใส่รหัสยืนยัน (88) เพื่อล้างข้อมูลทั้งหมด:");
-      if (code !== "88") {
-        if (code !== null) alert("รหัสไม่ถูกต้อง ยกเลิกการล้างข้อมูล");
-        return;
-      }
-      localStorage.removeItem(STORAGE_KEY);
-      renderAllViews();
-      showStatus("settings-status", "ล้างข้อมูลทั้งหมดเรียบร้อยแล้ว");
-    }
-
-    function exportJSON() {
-      const data = JSON.stringify({ members: getMembers(), compWindow: getCompWindow(), records: getRecords() }, null, 2);
-      const blob = new Blob([data], { type: "application/json" });
+    function exportAvatarPack() {
+      const payload = { version: 1, avatarLibrary, memberAvatarMap, memberMottoMap };
+      const blob = new Blob([JSON.stringify(payload)], { type: 'application/json;charset=utf-8' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "med8kku-workouts-v26.json";
-      a.click();
+      const a = document.createElement('a');
+      a.href = url; a.download = 'med8kku-avatars.json';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
       URL.revokeObjectURL(url);
     }
 
-    function importJSON(event) {
+    function importAvatarPack(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result || '{}');
+          if (Array.isArray(data.avatarLibrary)) {
+            const existingIds = new Set(avatarLibrary.map(x => x.id));
+            data.avatarLibrary.forEach(item => {
+              if (item?.id && item?.dataUrl && !existingIds.has(item.id)) {
+                avatarLibrary.push(item);
+                existingIds.add(item.id);
+              }
+            });
+            saveAvatarLibrary();
+          }
+          if (data.memberAvatarMap) {
+            memberAvatarMap = { ...memberAvatarMap, ...data.memberAvatarMap };
+            saveMemberAvatarMap();
+          }
+          if (data.memberMottoMap) {
+            memberMottoMap = { ...memberMottoMap, ...data.memberMottoMap };
+            saveMemberMottoMap();
+          }
+          renderAvatarLibrary();
+          renderActiveUserBox();
+          showStatus('นำเข้าข้อมูลคลังรูปและสมญานามเรียบร้อยแล้ว');
+        } catch (err) {
+          showStatus('ไฟล์ JSON ไม่ถูกต้อง', true);
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function resetMemberAvatar() {
+      if (!selectedUser) return;
+      delete memberAvatarMap[selectedUser];
+      saveMemberAvatarMap();
+      renderAvatarLibrary();
+      renderActiveUserBox();
+    }
+
+    function renderActiveUserBox() {
+      const avatarEl = document.getElementById('activeAvatar');
+      const avatarBtn = document.getElementById('activeAvatarBtn');
+      const nameEl = document.getElementById('activeUserName');
+      const mottoEl = document.getElementById('activeUserMotto');
+      const editMottoBtn = document.getElementById('editMottoBtn');
+      const genderTag = document.getElementById('activeUserGenderTag');
+      const defaultBadge = document.getElementById('defaultBadge');
+      const setDefaultRow = document.getElementById('setDefaultRow');
+      const clearDefaultBtn = document.getElementById('clearDefaultBtn');
+
+      const savedDefault = (localStorage.getItem(DEFAULT_USER_KEY) || '').trim();
+      const isNormalMode = Boolean(savedDefault && selectedUser);
+      clearDefaultBtn.classList.toggle('hidden', !savedDefault);
+      if (editMottoBtn) editMottoBtn.classList.toggle('hidden', !selectedUser);
+
+      const periodSection = document.getElementById('periodSection');
+      const mainAppSections = document.getElementById('mainAppSections');
+      const statsBanner = document.getElementById('userStatsBanner');
+      const editCornerBtn = document.getElementById('editAvatarCornerBtn');
+      const selectBoxEl = document.getElementById('memberSelectBox');
+      if (periodSection) periodSection.classList.toggle('hidden', !isNormalMode);
+      if (mainAppSections) mainAppSections.classList.toggle('hidden', !isNormalMode);
+      if (statsBanner) statsBanner.classList.toggle('hidden', !isNormalMode);
+      if (editCornerBtn) editCornerBtn.classList.toggle('hidden', !isNormalMode);
+      if (selectBoxEl) selectBoxEl.classList.toggle('hidden', isNormalMode);
+
+      if (!selectedUser) {
+        avatarEl.style.backgroundColor = '#334155';
+        avatarEl.innerHTML = '?';
+        nameEl.textContent = 'ยังไม่ได้เลือกผู้ใช้งาน';
+        if (mottoEl) {
+          mottoEl.textContent = '';
+          mottoEl.classList.add('hidden');
+        }
+        if (genderTag) genderTag.textContent = '';
+        defaultBadge.classList.add('hidden');
+        if (setDefaultRow) setDefaultRow.classList.add('hidden');
+        updateSyncUiVisibility();
+        return;
+      }
+
+      if (avatarBtn) avatarBtn.classList.remove('opacity-50');
+      document.getElementById('targetUserLabel').textContent = selectedUser;
+      const mObj = getMemberObj(selectedUser);
+      avatarEl.style.backgroundColor = getMemberColor(selectedUser);
+      const avatarId = memberAvatarMap[selectedUser];
+      const found = avatarId ? avatarLibrary.find(item => item.id === avatarId) : null;
+      if (found) {
+        avatarEl.innerHTML = `<img src="${found.dataUrl}" class="w-full h-full object-cover" alt="${selectedUser}" />`;
+      } else {
+        const firstUrl = getGitHubIconUrl(selectedUser, 0);
+        const safeName = String(selectedUser || '').replace(/'/g, "\\'");
+        avatarEl.innerHTML = `<img src="${firstUrl}" data-icon-user="${safeName}" data-ext-idx="0" data-fallback-char="${selectedUser.charAt(0)}" onerror="handleGitHubIconError(this)" class="w-full h-full object-cover" alt="${selectedUser}" />`;
+      }
+
+      nameEl.textContent = selectedUser;
+      const motto = getMemberMotto(selectedUser);
+      if (mottoEl) {
+        if (motto) {
+          mottoEl.textContent = `“${motto}”`;
+          mottoEl.classList.remove('hidden');
+        } else {
+          mottoEl.textContent = '';
+          mottoEl.classList.add('hidden');
+        }
+      }
+
+      if (genderTag) genderTag.textContent = mObj.gender === 'F' ? 'กลุ่มหญิง' : 'กลุ่มชาย';
+      const isDefault = selectedUser === savedDefault;
+      defaultBadge.classList.toggle('hidden', !isDefault);
+      if (setDefaultRow) setDefaultRow.classList.toggle('hidden', isDefault);
+
+      updateUserStatsBanner();
+      updateSyncUiVisibility();
+    }
+
+    function onSearchInput() {
+      const val = document.getElementById('memberSearchInput').value.trim();
+      const mottoInput = document.getElementById('newMemberMottoInput');
+      const found = members.find(m => m.name === val);
+      if (found) {
+        selectedUser = found.name;
+        document.getElementById('newMemberGender').value = found.gender;
+        if (mottoInput) mottoInput.value = getMemberMotto(found.name);
+        renderActiveUserBox();
+        renderAvatarLibrary();
+      }
+    }
+
+    function applyTypedMember() {
+      const input = document.getElementById('memberSearchInput');
+      const mottoInput = document.getElementById('newMemberMottoInput');
+      const val = input.value.trim();
+      const gender = document.getElementById('newMemberGender').value;
+      const motto = (mottoInput?.value || '').trim();
+      if (!val) {
+        showStatus('กรุณาพิมพ์ชื่อสมาชิกก่อนกดเลือกหรือเพิ่ม', true);
+        return;
+      }
+      const existing = members.find(m => m.name === val);
+      if (!existing) {
+        members.push({ name: val, gender });
+        saveMembers();
+        renderDatalist();
+      } else {
+        existing.gender = gender;
+        saveMembers();
+      }
+      setMemberMotto(val, motto);
+      pushMemberToCloud(val, gender, motto);
+      selectedUser = val;
+      input.value = '';
+      renderActiveUserBox();
+      renderAvatarLibrary();
+    }
+
+    function openOnboardingAvatarPicker() {
+      const typed = (document.getElementById('memberSearchInput').value || '').trim();
+      const motto = (document.getElementById('newMemberMottoInput')?.value || '').trim();
+      if (!selectedUser && typed) {
+        const gender = document.getElementById('newMemberGender').value;
+        if (!members.some(m => m.name === typed)) {
+          members.push({ name: typed, gender });
+          saveMembers();
+          renderDatalist();
+        }
+        selectedUser = typed;
+      }
+      if (selectedUser && motto) {
+        setMemberMotto(selectedUser, motto);
+      }
+      if (!selectedUser) {
+        showStatus('กรุณากรอกชื่อผู้ใช้งานก่อนเลือกรูป Avatar', true);
+        return;
+      }
+      renderActiveUserBox();
+      toggleAvatarPicker();
+    }
+
+    function applyTypedMemberAndSetDefault() {
+      const input = document.getElementById('memberSearchInput');
+      const mottoInput = document.getElementById('newMemberMottoInput');
+      const val = (input.value || selectedUser || '').trim();
+      const gender = document.getElementById('newMemberGender').value;
+      const motto = (mottoInput?.value || '').trim();
+      if (!val) {
+        showStatus('กรุณากรอกชื่อสมาชิกก่อนกดตกลง', true);
+        return;
+      }
+      const existing = members.find(m => m.name === val);
+      if (!existing) {
+        members.push({ name: val, gender });
+        saveMembers();
+        renderDatalist();
+      } else {
+        existing.gender = gender;
+        saveMembers();
+      }
+      setMemberMotto(val, motto);
+      pushMemberToCloud(val, gender, motto);
+      selectedUser = val;
+      localStorage.setItem(DEFAULT_USER_KEY, val);
+      input.value = '';
+      document.getElementById('avatarPickerPanel')?.classList.add('hidden');
+      renderActiveUserBox();
+      renderAvatarLibrary();
+      showStatus(`ตั้ง "${val}" เป็นค่าเริ่มต้นเรียบร้อยแล้ว!`);
+    }
+
+    function setAsDefaultUser() {
+      if (!selectedUser) return;
+      localStorage.setItem(DEFAULT_USER_KEY, selectedUser);
+      renderActiveUserBox();
+    }
+
+    function clearDefaultUser() {
+      const pin = prompt('ป้อนรหัส 88 เพื่อยืนยันการล้างค่าเริ่มต้น:');
+      if (pin === null) return;
+      if (pin.trim() !== ENTRY_PIN) {
+        showStatus('⚠️ รหัสไม่ถูกต้อง กรุณาป้อนรหัส 88', true);
+        return;
+      }
+      localStorage.removeItem(DEFAULT_USER_KEY);
+      renderActiveUserBox();
+    }
+
+    function getSubmissions() {
+      try { return JSON.parse(localStorage.getItem(SUBMISSIONS_KEY) || '[]') || []; } catch (e) { return []; }
+    }
+
+    function isDateInActivePeriod(dateStr) {
+      const p = getActivePeriod();
+      if (!p) return true;
+      if (!dateStr) return false;
+      if (p.start && dateStr < p.start) return false;
+      if (p.end && dateStr > p.end) return false;
+      return true;
+    }
+
+    function getFilteredSubmissions() {
+      return getSubmissions().filter(item => isDateInActivePeriod(item.date));
+    }
+
+    function updateSavedCount() {
+      document.getElementById('savedCount').textContent = getSubmissions().length;
+      updateActivePeriodUserCount();
+      updateUserStatsBanner();
+    }
+
+    function showStatus(msg, isError = false) {
+      const el = document.getElementById('statusMsg');
+      el.textContent = msg;
+      el.className = `text-center text-xs rounded-xl p-3 ${isError ? 'bg-rose-500/15 text-rose-300 border border-rose-500/30' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'}`;
+      el.classList.remove('hidden');
+    }
+
+    function buildTimeStringFromHMS() {
+      const h = Math.max(0, parseInt(document.getElementById('timeHrInput')?.value || '0', 10) || 0);
+      const m = Math.max(0, parseInt(document.getElementById('timeMinInput')?.value || '0', 10) || 0);
+      const s = Math.max(0, parseInt(document.getElementById('timeSecInput')?.value || '0', 10) || 0);
+      if (h === 0 && m === 0 && s === 0) return '';
+      const totalSec = h * 3600 + m * 60 + s;
+      const hh = Math.floor(totalSec / 3600);
+      const mm = Math.floor((totalSec % 3600) / 60);
+      const ss = totalSec % 60;
+      return hh > 0 ? `${hh}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}` : `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+    }
+
+    function setHMSFromTimeString(timeStr) {
+      const hEl = document.getElementById('timeHrInput');
+      const mEl = document.getElementById('timeMinInput');
+      const sEl = document.getElementById('timeSecInput');
+      if (!timeStr) { if (hEl) hEl.value = ''; if (mEl) mEl.value = ''; if (sEl) sEl.value = ''; return; }
+      const parts = String(timeStr).trim().split(':').map(n => parseInt(n, 10) || 0);
+      if (parts.length === 3) { hEl.value = parts[0]; mEl.value = parts[1]; sEl.value = parts[2]; }
+      else if (parts.length === 2) { hEl.value = ''; mEl.value = parts[0]; sEl.value = parts[1]; }
+    }
+
+    function simpleHash(str) {
+      let h = 2166136261;
+      const step = Math.max(1, Math.floor(str.length / 2000));
+      for (let i = 0; i < str.length; i += step) {
+        h ^= str.charCodeAt(i);
+        h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
+      }
+      return (h >>> 0).toString(16) + '_' + str.length;
+    }
+
+    async function submitWorkout() {
+      const distVal = document.getElementById('distInput').value;
+      const kcalVal = document.getElementById('kcalInput').value;
+      const timeVal = buildTimeStringFromHMS();
+      const paceVal = document.getElementById('paceInput').value.trim();
+      const hrVal = document.getElementById('hrInput').value;
+      const dateVal = document.getElementById('dateInput').value || new Date().toISOString().slice(0, 10);
+      const activityVal = document.getElementById('activityInput').value.trim() || 'อื่นๆ';
+
+      if (!selectedUser) return showStatus('กรุณาเลือกหรือเพิ่มชื่อสมาชิกก่อนส่งข้อมูล', true);
+      if (!selectedImageData && !distVal && !kcalVal) return showStatus('กรุณาแนบรูปภาพ หรือกรอกระยะทาง/แคลอรี่อย่างน้อย 1 อย่าง', true);
+      if (!isDateInActivePeriod(dateVal)) return showStatus('⛔ วันที่อยู่นอกช่วงเวลาที่กำหนด', true);
+
+      const dist = distVal ? parseFloat(distVal) : null;
+      const kcal = kcalVal ? parseInt(kcalVal, 10) : null;
+      const avgHr = hrVal ? parseInt(hrVal, 10) : null;
+      const invalidReason = validateWorkoutPlausibility({ distance: dist, kcal, time: timeVal || null, pace: paceVal || null, avgHr, activity: activityVal });
+      if (invalidReason) return showStatus(`⛔ ไม่รับข้อมูล: ${invalidReason}`, true);
+
+      const list = getSubmissions();
+      const imgHash = selectedImageData ? simpleHash(selectedImageData) : null;
+      const entry = {
+        id: Date.now(), user: selectedUser, date: dateVal, activity: activityVal,
+        distance: dist, kcal, time: timeVal || null, pace: paceVal || null, avgHr,
+        imgHash, hasImage: !!selectedImageData, timestamp: new Date().toISOString()
+      };
+      list.push(entry);
+      localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(list));
+      await pushEntryToCloud(entry, getMemberObj(selectedUser).gender);
+      updateSavedCount();
+      showStatus(`✅ บันทึกข้อมูลของ ${selectedUser} เรียบร้อยแล้ว`);
+    }
+
+    function openCompareModal(tab) {
+      currentModalTab = tab || 'alltable';
+      document.getElementById('compareModal').classList.remove('hidden');
+      const body = document.getElementById('modalBody');
+      const title = document.getElementById('modalTitle');
+      const list = getFilteredSubmissions();
+
+      if (tab === 'personal') {
+        title.textContent = `👤 ข้อมูลส่วนบุคคล${selectedUser ? ': ' + selectedUser : ''}`;
+        const motto = getMemberMotto(selectedUser);
+        const userLogs = list.filter(r => r.user === selectedUser);
+        body.innerHTML = !selectedUser
+          ? `<p class="text-center text-slate-400 py-8">กรุณาเลือกชื่อสมาชิกก่อน</p>`
+          : `
+            <div class="flex items-center gap-3 bg-slate-800/80 border border-slate-700 rounded-2xl p-4">
+              ${renderAvatarHtml(selectedUser, 'w-14 h-14 text-xl')}
+              <div>
+                <div class="text-lg font-bold text-white">${selectedUser}</div>
+                ${motto ? `<div class="user-motto-font text-lg font-bold text-amber-300">“${motto}”</div>` : ''}
+              </div>
+            </div>
+            <div class="text-xs text-slate-400">จำนวนรายการในช่วงเวลา: ${userLogs.length} รายการ</div>
+          `;
+      } else {
+        title.textContent = '📋 ตารางรวมเปรียบเทียบทุกคน';
+        const agg = {};
+        list.forEach(r => {
+          const u = String(r.user || '').trim();
+          if (!u) return;
+          if (!agg[u]) agg[u] = { name: u, count: 0, mins: 0, kcal: 0, dist: 0 };
+          agg[u].count += 1;
+          agg[u].mins += (parseDurationToMinutes(r.time) || 0);
+          agg[u].kcal += (r.kcal || 0);
+          agg[u].dist += (r.distance || 0);
+        });
+        const rows = Object.values(agg).sort((a, b) => b.count - a.count || b.kcal - a.kcal);
+        body.innerHTML = rows.length === 0
+          ? `<p class="text-center text-slate-400 py-8">ยังไม่มีผู้ส่งข้อมูลในช่วงเวลาที่กำหนด</p>`
+          : `<div class="space-y-2">${rows.map((u, i) => `
+              <div class="flex items-center justify-between bg-slate-800/70 border border-slate-700 rounded-xl px-3 py-2 text-xs">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="text-slate-400 font-bold">#${i + 1}</span>
+                  ${renderAvatarHtml(u.name, 'w-8 h-8 text-xs')}
+                  <div class="truncate">
+                    <div class="font-bold text-white">${u.name}</div>
+                    ${getMemberMotto(u.name) ? `<div class="user-motto-font text-sm font-bold text-amber-300 truncate">“${getMemberMotto(u.name)}”</div>` : ''}
+                  </div>
+                </div>
+                <div class="text-right tabular-nums shrink-0">
+                  <div class="text-emerald-300 font-bold">${u.count} ครั้ง</div>
+                  <div class="text-amber-300">${u.kcal.toLocaleString()} kcal • ${u.dist.toFixed(2)} กม.</div>
+                </div>
+              </div>
+            `).join('')}</div>`;
+      }
+    }
+
+    function closeCompareModal() { document.getElementById('compareModal').classList.add('hidden'); }
+    function toggleAiSettings() { document.getElementById('aiSettingsPanel').classList.toggle('hidden'); }
+    function updateAiBadge() {
+      const saved = localStorage.getItem('med8kku_gemini_api_key');
+      document.getElementById('aiBadgeDot').className = `w-2 h-2 rounded-full ${saved ? 'bg-emerald-400' : 'bg-slate-500'}`;
+      document.getElementById('aiBadgeText').textContent = saved ? 'Gemini AI พร้อมใช้งาน' : 'AI สแกนรูป';
+    }
+    function handleImageSelect(event) {
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = e => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (Array.isArray(parsed)) {
-            setRecords(parsed);
-          } else {
-            if (Array.isArray(parsed.members)) saveMembers(parsed.members);
-            if (parsed.compWindow) saveCompWindow(parsed.compWindow);
-            if (Array.isArray(parsed.records)) setRecords(parsed.records);
-          }
-          populateMemberSelects();
-          updateCompBanner();
-          renderAllViews();
-          showStatus("settings-status", "นำเข้าข้อมูลสำเร็จแล้ว");
-        } catch {
-          showStatus("settings-status", "ไฟล์ JSON ไม่ถูกต้อง", true);
-        }
+        selectedImageData = e.target.result;
+        document.getElementById('previewImg').src = selectedImageData;
+        document.getElementById('previewImg').classList.remove('hidden');
+        document.getElementById('changePhotoBar').classList.remove('hidden');
+        document.getElementById('uploadPrompt').classList.add('hidden');
       };
-      reader.readAsText(file);
+      reader.readAsDataURL(file);
     }
 
     function init() {
-      populateMemberSelects();
-      const today = new Date().toISOString().split("T")[0];
-      document.getElementById("date").value = today;
-      document.getElementById("filter-month").value = getCurrentMonthStr();
-
-      const win = getCompWindow();
-      periodMode = (win && win.start && win.end) ? "competition" : "monthly";
-      updateCompBanner();
-      updateFilterPills();
-      renderAllViews();
+      loadData();
+      renderDatalist();
+      document.getElementById('dateInput').value = new Date().toISOString().slice(0, 10);
+      const savedDefault = localStorage.getItem(DEFAULT_USER_KEY);
+      if (savedDefault && members.some(m => m.name === savedDefault)) {
+        selectedUser = savedDefault;
+        document.getElementById('newMemberGender').value = getMemberObj(savedDefault).gender;
+        const mottoInput = document.getElementById('newMemberMottoInput');
+        if (mottoInput) mottoInput.value = getMemberMotto(savedDefault);
+      }
+      renderActiveUserBox();
+      renderAvatarLibrary();
+      updateSavedCount();
+      updateAiBadge();
+      updateSyncBadge();
+      updateSyncUiVisibility();
+      updatePeriodBanner();
+      if (getSyncUrl()) syncFromCloud(false);
     }
 
     init();

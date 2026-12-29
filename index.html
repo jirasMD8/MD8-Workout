@@ -19,25 +19,6 @@
       filter: none;
       text-shadow: none;
     }
-    .primary-char {
-      font-family: 'Itim', 'Noto Sans Thai', sans-serif;
-      display: inline-block;
-      transition: transform 0.2s ease;
-      -webkit-text-stroke: 0 transparent;
-      paint-order: normal;
-      text-shadow: none;
-      filter: none;
-    }
-    .primary-c-red { color: #dc2626; }
-    .primary-c-yellow { color: #eab308; }
-    .primary-c-blue { color: #1d4ed8; }
-    .primary-c-lime { color: #4d7c0f; }
-    .primary-c-green-dark { color: #15803d; }
-    .primary-c-sky { color: #0369a1; }
-    .primary-c-purple { color: #7e22ce; }
-    .primary-c-pink { color: #be185d; }
-    .primary-c-brown { color: #92400e; }
-    .primary-c-orange { color: #c2410c; }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-dvh flex flex-col items-center justify-start sm:justify-center p-2.5 sm:p-4">
@@ -54,7 +35,7 @@
           <span id="aiBadgeDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
           <span id="aiBadgeText">AI สแกนรูป</span>
         </button>
-        <button type="button" id="syncSettingsToggleBtn" onclick="toggleSyncSettings()" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 transition">
+        <button type="button" id="syncSettingsToggleBtn" onclick="toggleSyncSettings()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 transition">
           <span id="syncBadgeDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
           <span id="syncBadgeText">ฐานข้อมูลกลาง (Sheets)</span>
         </button>
@@ -106,7 +87,7 @@
           <button type="button" onclick="clearSyncUrl()" class="px-2.5 py-2 rounded-xl bg-slate-700 hover:bg-rose-600/80 text-slate-200 text-[11px] transition">ล้าง URL</button>
           <div class="flex gap-1.5">
             <button type="button" onclick="syncFromCloud(true)" class="px-2.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 text-[11px] font-semibold transition">ดึงข้อมูล</button>
-            <button type="button" onclick="saveSyncUrl()" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[11px] transition">บันทึก & ซิงค์</button>
+            <button type="button" onclick="saveSyncUrl()" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[11px] transition">บันทึก &amp; ซิงค์</button>
           </div>
         </div>
       </div>
@@ -240,7 +221,7 @@
             🖼️ เลือกรูป Avatar
           </button>
           <button type="button" onclick="applyTypedMemberAndSetDefault()" id="applyMemberBtn" class="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold shadow transition">
-            ✅ ตกลง & ตั้งเป็นค่าเริ่มต้น
+            ✅ ตกลง &amp; ตั้งเป็นค่าเริ่มต้น
           </button>
         </div>
         <p id="memberHint" class="text-[11px] text-slate-400 px-0.5 text-center">
@@ -358,6 +339,97 @@
     </div>
   </div>
 
+  <!-- Period Modal -->
+  <div id="periodModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-2xl p-4 space-y-3 text-xs shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-amber-300">📅 กำหนดระยะเวลาส่งข้อมูล</h2>
+        <button type="button" onclick="closePeriodModal()" class="text-slate-400 hover:text-white">ปิด ✕</button>
+      </div>
+      <div class="space-y-2">
+        <label class="block text-slate-300">วันที่เริ่ม
+          <input id="periodStartInput" type="date" class="mt-1 w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+        </label>
+        <label class="block text-slate-300">วันที่สิ้นสุด
+          <input id="periodEndInput" type="date" class="mt-1 w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+        </label>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="clearPeriod()" class="flex-1 py-2 rounded-xl bg-slate-700 hover:bg-rose-600/80 text-slate-200 font-semibold transition">ล้างช่วงเวลา</button>
+        <button type="button" onclick="savePeriod()" class="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition">บันทึก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compare / History / Edit Modal -->
+  <div id="compareModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-lg max-h-[90dvh] flex flex-col bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800">
+        <h2 id="compareModalTitle" class="text-sm font-bold text-white">ตารางเปรียบเทียบ</h2>
+        <button type="button" onclick="closeCompareModal()" class="text-slate-400 hover:text-white text-sm">ปิด ✕</button>
+      </div>
+      <div id="compareModalBody" class="p-4 overflow-y-auto text-xs space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Edit Workout Entry Modal -->
+  <div id="editEntryModal" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-2xl p-4 space-y-3 text-xs shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-sky-300">✏️ แก้ไขรายการออกกำลังกาย</h2>
+        <button type="button" onclick="closeEditEntryModal()" class="text-slate-400 hover:text-white">ปิด ✕</button>
+      </div>
+      <input type="hidden" id="editEntryId" />
+      <div class="space-y-2">
+        <label class="block text-slate-300">วันที่
+          <input id="editDateInput" type="date" class="mt-1 w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+        </label>
+        <label class="block text-slate-300">กิจกรรม
+          <select id="editActivityInput" class="mt-1 w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white">
+            <option value="วิ่ง">วิ่ง</option>
+            <option value="เดิน">เดิน</option>
+            <option value="ปั่นจักรยาน">ปั่นจักรยาน</option>
+            <option value="ว่ายน้ำ">ว่ายน้ำ</option>
+            <option value="เวทเทรนนิ่ง/เคตเทิลเบล">เวทเทรนนิ่ง / เคตเทิลเบล</option>
+            <option value="โยคะ/พิลาทิส/ยืดเหยียด">โยคะ / พิลาทิส / ยืดเหยียด</option>
+            <option value="อื่นๆ">อื่นๆ</option>
+          </select>
+        </label>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="block text-slate-300">ระยะทาง (กม.)
+            <input id="editDistInput" type="number" step="0.01" class="mt-1 w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          </label>
+          <label class="block text-slate-300">แคลอรี่ (kcal)
+            <input id="editKcalInput" type="number" class="mt-1 w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          </label>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <label class="block text-slate-300">ชม.
+            <input id="editHrTimeInput" type="number" min="0" max="23" class="mt-1 w-full bg-slate-800 border border-slate-700 rounded-xl px-2 py-2 text-white text-center" />
+          </label>
+          <label class="block text-slate-300">นาที
+            <input id="editMinTimeInput" type="number" min="0" max="59" class="mt-1 w-full bg-slate-800 border border-slate-700 rounded-xl px-2 py-2 text-white text-center" />
+          </label>
+          <label class="block text-slate-300">วินาที
+            <input id="editSecTimeInput" type="number" min="0" max="59" class="mt-1 w-full bg-slate-800 border border-slate-700 rounded-xl px-2 py-2 text-white text-center" />
+          </label>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="block text-slate-300">Pace
+            <input id="editPaceInput" type="text" class="mt-1 w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          </label>
+          <label class="block text-slate-300">HR (bpm)
+            <input id="editHrInput" type="number" class="mt-1 w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          </label>
+        </div>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="deleteEditedEntry()" class="px-3 py-2 rounded-xl bg-rose-600/80 hover:bg-rose-500 text-white font-semibold transition">ลบ</button>
+        <button type="button" onclick="saveEditedEntry()" class="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition">บันทึกการแก้ไข</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const INITIAL_MEMBERS = [
       { name: 'เกี๊ยก', gender: 'M' }, { name: 'แอ๊ด', gender: 'M' },
@@ -370,14 +442,27 @@
       { name: 'หลี', gender: 'F' },   { name: 'กิ๋น', gender: 'F' },
       { name: 'น้อง', gender: 'F' },  { name: 'ป้อ', gender: 'F' }
     ];
+
     const MEMBERS_KEY = 'med8kku_members_list_v5';
+    const ENTRIES_KEY = 'med8kku_workout_entries_v1';
     const DEFAULT_USER_KEY = 'med8kku_default_user';
     const AVATAR_LIBRARY_KEY = 'med8kku_avatar_library';
     const MEMBER_AVATAR_MAP_KEY = 'med8kku_member_avatar_map';
     const MEMBER_MOTTO_MAP_KEY = 'med8kku_member_motto_map_v1';
+    const PERIOD_KEY = 'med8kku_period_v1';
+    const GEMINI_KEY_STORAGE = 'med8kku_gemini_api_key';
+    const GEMINI_MODEL_STORAGE = 'med8kku_gemini_model';
     const SYNC_URL_KEY = 'med8kku_sheets_webapp_url_v1';
     const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycbxXb3orTBUUnTRnIBIEBzW7hT23LIbJid5vA2tswzIqtilrO1vocqxvPryHNIh9FUS3/exec';
-    let members = [], avatarLibrary = [], memberAvatarMap = {}, memberMottoMap = {}, selectedUser = '';
+
+    let members = [];
+    let entries = [];
+    let avatarLibrary = [];
+    let memberAvatarMap = {};
+    let memberMottoMap = {};
+    let periodConfig = { start: '', end: '' };
+    let selectedUser = '';
+    let currentImageDataUrl = '';
 
     function getMemberMotto(name) {
       const k = String(name || '').trim();
@@ -386,37 +471,186 @@
     function saveMemberMottoMap() {
       localStorage.setItem(MEMBER_MOTTO_MAP_KEY, JSON.stringify(memberMottoMap));
     }
+    function saveMembers() {
+      localStorage.setItem(MEMBERS_KEY, JSON.stringify(members));
+    }
+    function saveEntries() {
+      localStorage.setItem(ENTRIES_KEY, JSON.stringify(entries));
+      updateSavedCount();
+    }
+    function saveAvatarData() {
+      localStorage.setItem(AVATAR_LIBRARY_KEY, JSON.stringify(avatarLibrary));
+      localStorage.setItem(MEMBER_AVATAR_MAP_KEY, JSON.stringify(memberAvatarMap));
+    }
     function loadData() {
       try { members = JSON.parse(localStorage.getItem(MEMBERS_KEY) || '[]'); } catch (e) { members = []; }
       if (!Array.isArray(members) || !members.length) members = [...INITIAL_MEMBERS];
+      try { entries = JSON.parse(localStorage.getItem(ENTRIES_KEY) || '[]'); } catch (e) { entries = []; }
+      if (!Array.isArray(entries)) entries = [];
       try { avatarLibrary = JSON.parse(localStorage.getItem(AVATAR_LIBRARY_KEY) || '[]') || []; } catch (e) { avatarLibrary = []; }
       try { memberAvatarMap = JSON.parse(localStorage.getItem(MEMBER_AVATAR_MAP_KEY) || '{}') || {}; } catch (e) { memberAvatarMap = {}; }
       try { memberMottoMap = JSON.parse(localStorage.getItem(MEMBER_MOTTO_MAP_KEY) || '{}') || {}; } catch (e) { memberMottoMap = {}; }
+      try { periodConfig = JSON.parse(localStorage.getItem(PERIOD_KEY) || '{"start":"","end":""}') || { start: '', end: '' }; } catch (e) { periodConfig = { start: '', end: '' }; }
     }
+
+    function showStatus(msg, type = 'success') {
+      const el = document.getElementById('statusMsg');
+      if (!el) return;
+      el.className = 'text-center text-xs rounded-xl p-3 border ' + (
+        type === 'error'
+          ? 'bg-rose-500/15 border-rose-500/40 text-rose-200'
+          : type === 'info'
+          ? 'bg-sky-500/15 border-sky-500/40 text-sky-200'
+          : 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200'
+      );
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 4500);
+    }
+
     function renderDatalist() {
       const dl = document.getElementById('membersDatalist');
+      if (!dl) return;
       dl.innerHTML = '';
-      members.forEach(m => { const o = document.createElement('option'); o.value = m.name; dl.appendChild(o); });
+      members.forEach(m => {
+        const o = document.createElement('option');
+        o.value = m.name;
+        dl.appendChild(o);
+      });
     }
+
+    function getFilteredEntries() {
+      return entries.filter(e => {
+        if (periodConfig.start && e.date < periodConfig.start) return false;
+        if (periodConfig.end && e.date > periodConfig.end) return false;
+        return true;
+      });
+    }
+
+    function formatDuration(totalSec) {
+      const s = Math.max(0, Math.round(Number(totalSec) || 0));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+      return `${m}:${String(sec).padStart(2, '0')}`;
+    }
+
+    function renderPeriodBanner() {
+      const textEl = document.getElementById('periodDisplayText');
+      const remEl = document.getElementById('periodRemainingText');
+      const countEl = document.getElementById('periodUserCountBadge');
+      const filtered = getFilteredEntries();
+      const uniqueUsers = new Set(filtered.map(e => e.user)).size;
+      if (countEl) countEl.textContent = `👥 ${uniqueUsers} คน`;
+
+      if (periodConfig.start || periodConfig.end) {
+        textEl.textContent = `${periodConfig.start || '...'} ถึง ${periodConfig.end || '...'}`;
+        if (periodConfig.end) {
+          const today = new Date(); today.setHours(0,0,0,0);
+          const end = new Date(periodConfig.end + 'T00:00:00');
+          const diff = Math.ceil((end - today) / 86400000);
+          remEl.textContent = diff >= 0 ? `⏳ เหลือ ${diff} วัน` : '⌛ สิ้นสุดแล้ว';
+        } else {
+          remEl.textContent = '⏳ เปิดรับต่อเนื่อง';
+        }
+      } else {
+        textEl.textContent = 'ยังไม่ได้กำหนดช่วงเวลา (แสดงทั้งหมด)';
+        remEl.textContent = '⏳ ไม่จำกัดเวลา';
+      }
+    }
+
+    function openPeriodModal() {
+      document.getElementById('periodStartInput').value = periodConfig.start || '';
+      document.getElementById('periodEndInput').value = periodConfig.end || '';
+      document.getElementById('periodModal').classList.remove('hidden');
+    }
+    function closePeriodModal() {
+      document.getElementById('periodModal').classList.add('hidden');
+    }
+    function savePeriod() {
+      periodConfig = {
+        start: document.getElementById('periodStartInput').value,
+        end: document.getElementById('periodEndInput').value
+      };
+      localStorage.setItem(PERIOD_KEY, JSON.stringify(periodConfig));
+      closePeriodModal();
+      renderPeriodBanner();
+      renderUserStats();
+    }
+    function clearPeriod() {
+      periodConfig = { start: '', end: '' };
+      localStorage.setItem(PERIOD_KEY, JSON.stringify(periodConfig));
+      closePeriodModal();
+      renderPeriodBanner();
+      renderUserStats();
+    }
+
+    function computeLeaderboard() {
+      const map = {};
+      getFilteredEntries().forEach(e => {
+        if (!map[e.user]) {
+          const mem = members.find(m => m.name === e.user);
+          map[e.user] = { user: e.user, gender: mem ? mem.gender : 'M', timeSec: 0, kcal: 0, runWalkDist: 0, count: 0 };
+        }
+        map[e.user].timeSec += Number(e.durationSec || 0);
+        map[e.user].kcal += Number(e.kcal || 0);
+        if (e.activity === 'วิ่ง' || e.activity === 'เดิน') {
+          map[e.user].runWalkDist += Number(e.dist || 0);
+        }
+        map[e.user].count += 1;
+      });
+      return Object.values(map);
+    }
+
+    function renderUserStats() {
+      const rows = computeLeaderboard();
+      const me = rows.find(r => r.user === selectedUser);
+      const timeSorted = [...rows].sort((a, b) => b.timeSec - a.timeSec);
+      const kcalSorted = [...rows].sort((a, b) => b.kcal - a.kcal);
+      const distSorted = [...rows].sort((a, b) => b.runWalkDist - a.runWalkDist);
+
+      document.getElementById('statTimeVal').textContent = me ? formatDuration(me.timeSec) : '-';
+      document.getElementById('statTimeRank').textContent = me ? `อันดับ ${timeSorted.findIndex(r => r.user === selectedUser) + 1}` : 'อันดับ -';
+      document.getElementById('statKcalVal').textContent = me ? `${Math.round(me.kcal)}` : '-';
+      document.getElementById('statKcalRank').textContent = me ? `อันดับ ${kcalSorted.findIndex(r => r.user === selectedUser) + 1}` : 'อันดับ -';
+      document.getElementById('statRunWalkDistVal').textContent = me ? `${me.runWalkDist.toFixed(2)} กม.` : '-';
+      document.getElementById('statRunWalkDistRank').textContent = me ? `อันดับ ${distSorted.findIndex(r => r.user === selectedUser) + 1}` : 'อันดับ -';
+    }
+
     function renderActiveUserBox() {
       const avatarEl = document.getElementById('activeAvatar');
       const nameEl = document.getElementById('activeUserName');
       const mottoEl = document.getElementById('activeUserMotto');
+      const genderTag = document.getElementById('activeUserGenderTag');
+      const defaultBadge = document.getElementById('defaultBadge');
       const savedDefault = (localStorage.getItem(DEFAULT_USER_KEY) || '').trim();
       const isNormalMode = Boolean(savedDefault && selectedUser);
+
       document.getElementById('clearDefaultBtn').classList.toggle('hidden', !savedDefault);
+      defaultBadge.classList.toggle('hidden', !isNormalMode);
       ['periodSection', 'mainAppSections', 'userStatsBanner', 'editAvatarCornerBtn'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.toggle('hidden', !isNormalMode);
       });
       const selectBoxEl = document.getElementById('memberSelectBox');
       if (selectBoxEl) selectBoxEl.classList.toggle('hidden', isNormalMode);
+
+      const targetLabel = document.getElementById('targetUserLabel');
+      if (targetLabel) targetLabel.textContent = selectedUser || '-';
+
       if (!selectedUser) {
-        nameEl.textContent = 'ยังไม่ได้เลือกผู้ใช้งาน';
+        nameEl.textContent = 'ยังไม่ได้เลือกชื่อ';
+        genderTag.textContent = '';
         mottoEl.classList.add('hidden');
+        avatarEl.textContent = '?';
         return;
       }
+
       nameEl.textContent = selectedUser;
+      const mem = members.find(m => m.name === selectedUser);
+      genderTag.textContent = mem ? (mem.gender === 'F' ? 'หญิง' : 'ชาย') : '';
+
       const motto = getMemberMotto(selectedUser);
       if (motto) {
         mottoEl.textContent = `“${motto}”`;
@@ -425,10 +659,18 @@
         mottoEl.textContent = '';
         mottoEl.classList.add('hidden');
       }
+
       const found = memberAvatarMap[selectedUser] ? avatarLibrary.find(i => i.id === memberAvatarMap[selectedUser]) : null;
-      if (found) avatarEl.innerHTML = `<img src="${found.dataUrl}" class="w-full h-full object-cover" alt="${selectedUser}" />`;
-      else avatarEl.textContent = selectedUser.charAt(0);
+      if (found) {
+        avatarEl.innerHTML = `<img src="${found.dataUrl}" class="w-full h-full object-cover" alt="${selectedUser}" />`;
+      } else {
+        avatarEl.textContent = selectedUser.charAt(0);
+      }
+
+      renderUserStats();
+      renderPeriodBanner();
     }
+
     function onSearchInput() {
       const val = document.getElementById('memberSearchInput').value.trim();
       const found = members.find(m => m.name === val);
@@ -438,23 +680,52 @@
         const mi = document.getElementById('memberMottoInput');
         if (mi) mi.value = getMemberMotto(found.name);
         renderActiveUserBox();
+      } else {
+        selectedUser = val;
+        document.getElementById('targetUserLabel').textContent = val || '-';
       }
     }
+
+    function setAsDefaultUser() {
+      if (!selectedUser) return;
+      localStorage.setItem(DEFAULT_USER_KEY, selectedUser);
+      renderActiveUserBox();
+    }
+
+    function clearDefaultUser() {
+      const prev = selectedUser || localStorage.getItem(DEFAULT_USER_KEY) || '';
+      localStorage.removeItem(DEFAULT_USER_KEY);
+      if (prev) {
+        document.getElementById('memberSearchInput').value = prev;
+        const mem = members.find(m => m.name === prev);
+        if (mem) document.getElementById('newMemberGender').value = mem.gender;
+        const mi = document.getElementById('memberMottoInput');
+        if (mi) mi.value = getMemberMotto(prev);
+      }
+      renderActiveUserBox();
+    }
+
     function applyTypedMemberAndSetDefault() {
       const input = document.getElementById('memberSearchInput');
       const mottoInput = document.getElementById('memberMottoInput');
       const val = (input.value || selectedUser || '').trim();
       const gender = document.getElementById('newMemberGender').value;
       const mottoVal = (mottoInput?.value || '').trim();
-      if (!val) return;
+      if (!val) {
+        alert('กรุณากรอกหรือเลือกชื่อผู้ใช้งานก่อนครับ');
+        input.focus();
+        return;
+      }
       const existing = members.find(m => m.name === val);
       if (!existing) members.push({ name: val, gender });
       else existing.gender = gender;
-      localStorage.setItem(MEMBERS_KEY, JSON.stringify(members));
+      saveMembers();
+
       if (mottoVal) memberMottoMap[val] = mottoVal;
       else if (mottoInput?.dataset.touched === 'true') delete memberMottoMap[val];
       saveMemberMottoMap();
-      const url = (localStorage.getItem(SYNC_URL_KEY) || DEFAULT_SYNC_URL).trim();
+
+      const url = getSyncUrl();
       if (url) {
         fetch(url, {
           method: 'POST',
@@ -463,16 +734,450 @@
           body: JSON.stringify({ action: 'upsert_member', name: val, gender, motto: getMemberMotto(val) })
         }).catch(() => {});
       }
+
       selectedUser = val;
       localStorage.setItem(DEFAULT_USER_KEY, val);
       input.value = '';
       if (mottoInput) { mottoInput.value = ''; delete mottoInput.dataset.touched; }
       renderDatalist();
       renderActiveUserBox();
+      document.getElementById('avatarPickerPanel').classList.add('hidden');
     }
+
+    /* Avatar Library */
+    function renderAvatarLibrary() {
+      const grid = document.getElementById('avatarLibraryGrid');
+      const countEl = document.getElementById('libraryCount');
+      const hint = document.getElementById('emptyLibraryHint');
+      countEl.textContent = avatarLibrary.length;
+      hint.classList.toggle('hidden', avatarLibrary.length > 0);
+      grid.innerHTML = '';
+      avatarLibrary.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isActive = selectedUser && memberAvatarMap[selectedUser] === item.id;
+        btn.className = `relative aspect-square rounded-xl overflow-hidden border-2 transition ${isActive ? 'border-emerald-400 ring-2 ring-emerald-500/40' : 'border-slate-700 hover:border-slate-400'}`;
+        btn.innerHTML = `<img src="${item.dataUrl}" class="w-full h-full object-cover" alt="avatar" />`;
+        btn.onclick = () => selectAvatarForMember(item.id);
+        grid.appendChild(btn);
+      });
+    }
+
+    function toggleAvatarPicker() {
+      const panel = document.getElementById('avatarPickerPanel');
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) renderAvatarLibrary();
+    }
+
+    function openOnboardingAvatarPicker() {
+      const typed = document.getElementById('memberSearchInput').value.trim();
+      if (typed) selectedUser = typed;
+      document.getElementById('targetUserLabel').textContent = selectedUser || '-';
+      document.getElementById('avatarPickerPanel').classList.remove('hidden');
+      renderAvatarLibrary();
+    }
+
+    function selectAvatarForMember(avatarId) {
+      if (!selectedUser) {
+        alert('กรุณาพิมพ์หรือเลือกชื่อผู้ใช้งานก่อนเลือกรูปครับ');
+        return;
+      }
+      memberAvatarMap[selectedUser] = avatarId;
+      saveAvatarData();
+      renderAvatarLibrary();
+      renderActiveUserBox();
+    }
+
+    function resetMemberAvatar() {
+      if (!selectedUser) return;
+      delete memberAvatarMap[selectedUser];
+      saveAvatarData();
+      renderAvatarLibrary();
+      renderActiveUserBox();
+    }
+
+    function handleAddLibraryImages(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const id = 'av_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+          avatarLibrary.push({ id, dataUrl: e.target.result });
+          saveAvatarData();
+          renderAvatarLibrary();
+        };
+        reader.readAsDataURL(file);
+      });
+      event.target.value = '';
+    }
+
+    function exportAvatarPack() {
+      const payload = { avatarLibrary, memberAvatarMap };
+      const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'med8kku_avatars.json';
+      a.click();
+    }
+
+    function importAvatarPack(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.avatarLibrary)) avatarLibrary = parsed.avatarLibrary;
+          if (parsed.memberAvatarMap && typeof parsed.memberAvatarMap === 'object') memberAvatarMap = parsed.memberAvatarMap;
+          saveAvatarData();
+          renderAvatarLibrary();
+          renderActiveUserBox();
+          showStatus('นำเข้าคลังรูป Avatar เรียบร้อยแล้ว');
+        } catch (err) {
+          alert('ไฟล์ JSON ไม่ถูกต้องครับ');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    /* Gemini AI Settings */
+    function updateAiBadge() {
+      const key = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+      const dot = document.getElementById('aiBadgeDot');
+      const status = document.getElementById('aiKeyStatus');
+      if (key) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        status.textContent = 'เชื่อมต่อ Gemini API Key แล้ว';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+        status.textContent = 'ยังไม่ได้ตั้งค่าคีย์ (ใช้ OCR ธรรมดาแทน)';
+      }
+    }
+    function toggleAiSettings() {
+      document.getElementById('aiSettingsPanel').classList.toggle('hidden');
+      document.getElementById('geminiKeyInput').value = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
+      document.getElementById('geminiModelSelect').value = localStorage.getItem(GEMINI_MODEL_STORAGE) || 'gemini-2.5-flash';
+      updateAiBadge();
+    }
+    function saveGeminiKey() {
+      const key = document.getElementById('geminiKeyInput').value.trim();
+      const model = document.getElementById('geminiModelSelect').value;
+      localStorage.setItem(GEMINI_KEY_STORAGE, key);
+      localStorage.setItem(GEMINI_MODEL_STORAGE, model);
+      updateAiBadge();
+      showStatus('บันทึก Gemini API Key แล้ว');
+    }
+    function clearGeminiKey() {
+      localStorage.removeItem(GEMINI_KEY_STORAGE);
+      document.getElementById('geminiKeyInput').value = '';
+      updateAiBadge();
+    }
+
+    /* Cloud Sync (Google Sheets) */
+    function getSyncUrl() {
+      return (localStorage.getItem(SYNC_URL_KEY) || DEFAULT_SYNC_URL).trim();
+    }
+    function updateSyncBadge() {
+      const url = getSyncUrl();
+      const dot = document.getElementById('syncBadgeDot');
+      const status = document.getElementById('syncStatusText');
+      if (url) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        status.textContent = 'เชื่อมต่อฐานข้อมูลกลางแล้ว';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+        status.textContent = 'โหมดออฟไลน์ (เครื่องนี้เท่านั้น)';
+      }
+    }
+    function toggleSyncSettings() {
+      document.getElementById('syncSettingsPanel').classList.toggle('hidden');
+      document.getElementById('syncUrlInput').value = localStorage.getItem(SYNC_URL_KEY) || DEFAULT_SYNC_URL;
+      updateSyncBadge();
+    }
+    function saveSyncUrl() {
+      const url = document.getElementById('syncUrlInput').value.trim();
+      localStorage.setItem(SYNC_URL_KEY, url);
+      updateSyncBadge();
+      if (url) syncFromCloud(true);
+    }
+    function clearSyncUrl() {
+      localStorage.removeItem(SYNC_URL_KEY);
+      document.getElementById('syncUrlInput').value = '';
+      updateSyncBadge();
+    }
+    async function syncFromCloud(showToast = false) {
+      const url = getSyncUrl();
+      if (!url) return;
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (Array.isArray(data.entries)) {
+          entries = data.entries;
+          saveEntries();
+        }
+        if (Array.isArray(data.members) && data.members.length) {
+          members = data.members;
+          saveMembers();
+          renderDatalist();
+        }
+        renderPeriodBanner();
+        renderUserStats();
+        if (showToast) showStatus('ซิงค์ข้อมูลจากฐานข้อมูลกลางเรียบร้อย');
+      } catch (e) {
+        if (showToast) showStatus('ไม่สามารถดึงข้อมูลจากฐานข้อมูลกลางได้', 'error');
+      }
+    }
+    function copyAppsScriptTemplate() {
+      const tpl = `function doPost(e){const d=JSON.parse(e.postData.contents);const ss=SpreadsheetApp.getActiveSpreadsheet();const sh=ss.getSheetByName('Workouts')||ss.insertSheet('Workouts');sh.appendRow([new Date(),d.action||'',d.user||d.name||'',d.date||'',d.activity||'',d.dist||0,d.kcal||0,d.durationSec||0,d.pace||'',d.hr||'',d.motto||'']);return ContentService.createTextOutput(JSON.stringify({ok:true})).setMimeType(ContentService.MimeType.JSON);}`;
+      navigator.clipboard.writeText(tpl).then(() => showStatus('คัดลอกโค้ด Apps Script แล้ว'));
+    }
+
+    /* Image & OCR */
+    function handleImageSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        currentImageDataUrl = e.target.result;
+        const img = document.getElementById('previewImg');
+        img.src = currentImageDataUrl;
+        img.classList.remove('hidden');
+        document.getElementById('uploadPrompt').classList.add('hidden');
+        document.getElementById('changePhotoBar').classList.remove('hidden');
+        runOcrOnCurrentImage();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function runOcrOnCurrentImage() {
+      if (!currentImageDataUrl) return;
+      const bar = document.getElementById('ocrStatusBar');
+      const spin = document.getElementById('ocrSpinner');
+      const txt = document.getElementById('ocrText');
+      const rescan = document.getElementById('rescanBtn');
+      bar.classList.remove('hidden');
+      spin.classList.remove('hidden');
+      rescan.classList.add('hidden');
+      txt.textContent = 'กำลังอ่านตัวเลขจากรูปภาพ...';
+      try {
+        const res = await Tesseract.recognize(currentImageDataUrl, 'eng');
+        const text = (res && res.data && res.data.text) ? res.data.text : '';
+        const km = text.match(/(\d+(?:\.\d{1,2})?)\s*km/i);
+        const kcal = text.match(/(\d{2,4})\s*k?cal/i);
+        if (km) document.getElementById('distInput').value = km[1];
+        if (kcal) document.getElementById('kcalInput').value = kcal[1];
+        txt.textContent = (km || kcal) ? 'อ่านค่าเบื้องต้นสำเร็จ กรุณาตรวจสอบอีกครั้ง' : 'ไม่พบตัวเลขชัด กรุณากรอกเองได้เลยครับ';
+      } catch (e) {
+        txt.textContent = 'ไม่สามารถอ่านรูปได้ กรุณากรอกข้อมูลเอง';
+      } finally {
+        spin.classList.add('hidden');
+        rescan.classList.remove('hidden');
+      }
+    }
+
+    /* Workout Submit / Edit / Delete */
+    function updateSavedCount() {
+      const el = document.getElementById('savedCount');
+      if (el) el.textContent = entries.length;
+    }
+
+    function submitWorkout() {
+      if (!selectedUser) {
+        showStatus('กรุณาเลือกผู้ใช้งานก่อนครับ', 'error');
+        return;
+      }
+      const date = document.getElementById('dateInput').value;
+      const activity = document.getElementById('activityInput').value;
+      const dist = parseFloat(document.getElementById('distInput').value || '0') || 0;
+      const kcal = parseFloat(document.getElementById('kcalInput').value || '0') || 0;
+      const th = parseInt(document.getElementById('timeHrInput').value || '0', 10) || 0;
+      const tm = parseInt(document.getElementById('timeMinInput').value || '0', 10) || 0;
+      const ts = parseInt(document.getElementById('timeSecInput').value || '0', 10) || 0;
+      const durationSec = th * 3600 + tm * 60 + ts;
+      const pace = document.getElementById('paceInput').value.trim();
+      const hr = parseInt(document.getElementById('hrInput').value || '0', 10) || '';
+
+      if (!date || !activity) {
+        showStatus('กรุณาระบุวันที่และกิจกรรมครับ', 'error');
+        return;
+      }
+      const isDup = entries.some(e => e.user === selectedUser && e.date === date && e.activity === activity && Number(e.durationSec) === durationSec && Number(e.kcal) === kcal);
+      if (isDup) {
+        showStatus('พบข้อมูลซ้ำในวันและกิจกรรมเดียวกัน', 'error');
+        return;
+      }
+
+      const entry = {
+        id: 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        user: selectedUser, date, activity, dist, kcal, durationSec, pace, hr
+      };
+      entries.unshift(entry);
+      saveEntries();
+      renderPeriodBanner();
+      renderUserStats();
+
+      const url = getSyncUrl();
+      if (url) {
+        fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'add_workout', ...entry })
+        }).catch(() => {});
+      }
+
+      document.getElementById('distInput').value = '';
+      document.getElementById('kcalInput').value = '';
+      document.getElementById('timeHrInput').value = '';
+      document.getElementById('timeMinInput').value = '';
+      document.getElementById('timeSecInput').value = '';
+      document.getElementById('paceInput').value = '';
+      document.getElementById('hrInput').value = '';
+      showStatus('บันทึกข้อมูลการออกกำลังกายเรียบร้อยแล้ว');
+    }
+
+    function openEditEntryModal(id) {
+      const e = entries.find(x => x.id === id);
+      if (!e) return;
+      document.getElementById('editEntryId').value = e.id;
+      document.getElementById('editDateInput').value = e.date || '';
+      document.getElementById('editActivityInput').value = e.activity || 'วิ่ง';
+      document.getElementById('editDistInput').value = e.dist || '';
+      document.getElementById('editKcalInput').value = e.kcal || '';
+      const s = Number(e.durationSec || 0);
+      document.getElementById('editHrTimeInput').value = Math.floor(s / 3600);
+      document.getElementById('editMinTimeInput').value = Math.floor((s % 3600) / 60);
+      document.getElementById('editSecTimeInput').value = s % 60;
+      document.getElementById('editPaceInput').value = e.pace || '';
+      document.getElementById('editHrInput').value = e.hr || '';
+      document.getElementById('editEntryModal').classList.remove('hidden');
+    }
+    function closeEditEntryModal() {
+      document.getElementById('editEntryModal').classList.add('hidden');
+    }
+    function saveEditedEntry() {
+      const id = document.getElementById('editEntryId').value;
+      const idx = entries.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const th = parseInt(document.getElementById('editHrTimeInput').value || '0', 10) || 0;
+      const tm = parseInt(document.getElementById('editMinTimeInput').value || '0', 10) || 0;
+      const ts = parseInt(document.getElementById('editSecTimeInput').value || '0', 10) || 0;
+      entries[idx] = {
+        ...entries[idx],
+        date: document.getElementById('editDateInput').value,
+        activity: document.getElementById('editActivityInput').value,
+        dist: parseFloat(document.getElementById('editDistInput').value || '0') || 0,
+        kcal: parseFloat(document.getElementById('editKcalInput').value || '0') || 0,
+        durationSec: th * 3600 + tm * 60 + ts,
+        pace: document.getElementById('editPaceInput').value.trim(),
+        hr: parseInt(document.getElementById('editHrInput').value || '0', 10) || ''
+      };
+      saveEntries();
+      closeEditEntryModal();
+      renderUserStats();
+      renderPeriodBanner();
+      openCompareModal('personal');
+      showStatus('แก้ไขรายการเรียบร้อยแล้ว');
+    }
+    function deleteEditedEntry() {
+      const id = document.getElementById('editEntryId').value;
+      if (!confirm('ยืนยันลบรายการนี้หรือไม่?')) return;
+      entries = entries.filter(x => x.id !== id);
+      saveEntries();
+      closeEditEntryModal();
+      renderUserStats();
+      renderPeriodBanner();
+      openCompareModal('personal');
+    }
+
+    function openCompareModal(mode) {
+      const modal = document.getElementById('compareModal');
+      const title = document.getElementById('compareModalTitle');
+      const body = document.getElementById('compareModalBody');
+      const filtered = getFilteredEntries();
+      const board = computeLeaderboard().sort((a, b) => b.timeSec - a.timeSec);
+
+      if (mode === 'personal') {
+        title.textContent = `👤 ประวัติส่วนตัว: ${selectedUser || '-'}`;
+        const mine = filtered.filter(e => e.user === selectedUser);
+        body.innerHTML = mine.length
+          ? mine.map(e => `
+            <div class="bg-slate-800 border border-slate-700 rounded-xl p-2.5 flex items-center justify-between gap-2">
+              <div>
+                <div class="font-bold text-white">${e.date} • ${e.activity}</div>
+                <div class="text-slate-300 text-[11px]">⏱️ ${formatDuration(e.durationSec)} | 🔥 ${e.kcal} kcal | 🏃 ${Number(e.dist || 0).toFixed(2)} กม.</div>
+              </div>
+              <button type="button" onclick="openEditEntryModal('${e.id}')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-500/40 text-sky-300 font-semibold">แก้ไข</button>
+            </div>`).join('')
+          : '<p class="text-center text-slate-400 py-4">ยังไม่มีรายการในช่วงเวลานี้</p>';
+      } else if (mode === 'group') {
+        title.textContent = '👥 เปรียบเทียบแยกชาย / หญิง';
+        const male = board.filter(r => r.gender === 'M');
+        const female = board.filter(r => r.gender === 'F');
+        const sum = arr => arr.reduce((a, b) => ({ t: a.t + b.timeSec, k: a.k + b.kcal, d: a.d + b.runWalkDist }), { t: 0, k: 0, d: 0 });
+        const sm = sum(male), sf = sum(female);
+        body.innerHTML = `
+          <div class="grid grid-cols-2 gap-2">
+            <div class="bg-sky-500/15 border border-sky-500/40 rounded-xl p-3 space-y-1">
+              <div class="font-bold text-sky-300">👨 กลุ่มชาย (${male.length} คน)</div>
+              <div>⏱️ ${formatDuration(sm.t)}</div>
+              <div>🔥 ${Math.round(sm.k)} kcal</div>
+              <div>🏃 ${sm.d.toFixed(2)} กม.</div>
+            </div>
+            <div class="bg-pink-500/15 border border-pink-500/40 rounded-xl p-3 space-y-1">
+              <div class="font-bold text-pink-300">👩 กลุ่มหญิง (${female.length} คน)</div>
+              <div>⏱️ ${formatDuration(sf.t)}</div>
+              <div>🔥 ${Math.round(sf.k)} kcal</div>
+              <div>🏃 ${sf.d.toFixed(2)} กม.</div>
+            </div>
+          </div>`;
+      } else if (mode === 'infographic') {
+        title.textContent = '📊 สรุปภาพรวม (Infographic)';
+        const totalSec = board.reduce((s, r) => s + r.timeSec, 0);
+        const totalKcal = board.reduce((s, r) => s + r.kcal, 0);
+        const totalDist = board.reduce((s, r) => s + r.runWalkDist, 0);
+        body.innerHTML = `
+          <div class="bg-gradient-to-br from-emerald-900/40 to-slate-800 border border-emerald-500/40 rounded-2xl p-4 text-center space-y-2">
+            <div class="text-sm font-bold text-emerald-300">Med 8 KKU Forever Young</div>
+            <div class="grid grid-cols-3 gap-2 pt-1">
+              <div><div class="text-lg font-extrabold text-white">${formatDuration(totalSec)}</div><div class="text-[10px] text-slate-300">เวลารวม</div></div>
+              <div><div class="text-lg font-extrabold text-amber-300">${Math.round(totalKcal)}</div><div class="text-[10px] text-slate-300">แคลอรี่รวม</div></div>
+              <div><div class="text-lg font-extrabold text-sky-300">${totalDist.toFixed(2)}</div><div class="text-[10px] text-slate-300">กม. วิ่ง/เดิน</div></div>
+            </div>
+          </div>`;
+      } else {
+        title.textContent = '📋 ตารางรวมเปรียบเทียบทุกคน';
+        body.innerHTML = board.length
+          ? `<table class="w-full text-left border-collapse">
+              <thead><tr class="border-b border-slate-700 text-slate-300">
+                <th class="py-1.5">#</th><th class="py-1.5">ชื่อ</th><th class="py-1.5">เวลา</th><th class="py-1.5">kcal</th><th class="py-1.5">กม.</th>
+              </tr></thead>
+              <tbody>${board.map((r, i) => `
+                <tr class="border-b border-slate-800">
+                  <td class="py-1.5">${i + 1}</td>
+                  <td class="py-1.5 font-semibold text-white">${r.user}</td>
+                  <td class="py-1.5 tabular-nums">${formatDuration(r.timeSec)}</td>
+                  <td class="py-1.5 tabular-nums">${Math.round(r.kcal)}</td>
+                  <td class="py-1.5 tabular-nums">${r.runWalkDist.toFixed(2)}</td>
+                </tr>`).join('')}</tbody>
+            </table>`
+          : '<p class="text-center text-slate-400 py-4">ยังไม่มีข้อมูลการออกกำลังกาย</p>';
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeCompareModal() {
+      document.getElementById('compareModal').classList.add('hidden');
+    }
+
     function init() {
       loadData();
       renderDatalist();
+      updateSavedCount();
+      updateAiBadge();
+      updateSyncBadge();
       document.getElementById('dateInput').value = new Date().toISOString().slice(0, 10);
       const mottoInput = document.getElementById('memberMottoInput');
       if (mottoInput) mottoInput.addEventListener('input', () => { mottoInput.dataset.touched = 'true'; });
@@ -483,6 +1188,7 @@
       }
       renderActiveUserBox();
     }
+
     init();
   </script>
 </body>

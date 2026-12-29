@@ -441,14 +441,20 @@
       <p id="encourageMeta" class="text-xs text-slate-300"></p>
       <div id="encourageSummary" class="bg-slate-900/80 border border-slate-700 rounded-xl py-2 px-3 text-xs font-bold text-amber-200 tabular-nums"></div>
       <p id="encourageQuote" class="encourage-quote-font text-lg text-amber-300 px-1"></p>
-      <div class="flex gap-2">
-        <button type="button" onclick="replayEncourageAudio()" class="px-3.5 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 font-bold text-sm transition">
-          🔊 ฟังซ้ำ
-        </button>
-        <button type="button" onclick="closeEncouragePopup()" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition">
-          รับกำลังใจแล้ว 👍
-        </button>
+      <audio id="encourageAudioPlayer" preload="auto" class="hidden"></audio>
+      <div id="encourageAudioBar" class="bg-slate-900/80 border border-amber-400/35 rounded-xl px-3 py-2 text-[11px] text-amber-200 space-y-1.5">
+        <div id="encourageAudioStatus" class="truncate">ไฟล์เสียงให้กำลังใจ (พร้อมเล่นเมื่อเปิดป๊อปอัป)</div>
+        <div class="flex items-center justify-center gap-2">
+          <button type="button" onclick="replayEncourageAudio()" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 font-semibold">🔊 เล่นเสียงใหม่</button>
+          <label class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold cursor-pointer">
+            📂 เลือกไฟล์เสียง
+            <input id="encourageAudioFileInput" type="file" accept="audio/*" class="hidden" onchange="handleEncourageAudioFile(event)" />
+          </label>
+        </div>
       </div>
+      <button type="button" onclick="closeEncouragePopup()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition">
+        รับกำลังใจแล้ว 👍
+      </button>
     </div>
   </div>
 
@@ -513,58 +519,77 @@
       return `${formatThaiDateBE(iso)} ${pad(d.getHours())}:${pad(d.getMinutes())} น.`;
     }
 
-    let encourageAudioCtx = null;
-    function getEncourageAudioContext() {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return null;
-      if (!encourageAudioCtx) encourageAudioCtx = new Ctx();
-      if (encourageAudioCtx.state === 'suspended') {
-        encourageAudioCtx.resume().catch(() => {});
-      }
-      return encourageAudioCtx;
+    const ENCOURAGE_AUDIO_SRC_KEY = 'med8kku_encourage_audio_src_v1';
+    const DEFAULT_ENCOURAGE_AUDIO_CANDIDATES = [
+      'well_done_good_job.mp3',
+      'encourage.mp3',
+      'cheer.mp3'
+    ];
+    let encourageObjectUrl = '';
+
+    function setEncourageAudioStatus(msg) {
+      const el = document.getElementById('encourageAudioStatus');
+      if (el && msg) el.textContent = msg;
     }
 
-    function playFanfareChime() {
-      try {
-        const ctx = getEncourageAudioContext();
-        if (!ctx) return;
-        const notes = [523.25, 659.25, 783.99, 1046.5];
-        const now = ctx.currentTime;
-        notes.forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, now + idx * 0.09);
-          gain.gain.setValueAtTime(0.001, now + idx * 0.09);
-          gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.09 + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.35);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + idx * 0.09);
-          osc.stop(now + idx * 0.09 + 0.38);
+    function handleEncourageAudioFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (encourageObjectUrl) URL.revokeObjectURL(encourageObjectUrl);
+      encourageObjectUrl = URL.createObjectURL(file);
+      const audio = document.getElementById('encourageAudioPlayer');
+      if (!audio) return;
+      audio.src = encourageObjectUrl;
+      audio.load();
+      audio.play().then(() => {
+        setEncourageAudioStatus(`กำลังเล่นไฟล์เสียง: ${file.name}`);
+      }).catch(() => {
+        setEncourageAudioStatus(`ผูกไฟล์เสียงแล้ว (${file.name}) กด "เล่นเสียงใหม่"`);
+      });
+      event.target.value = '';
+    }
+
+    function playEncourageAudioFile() {
+      const audio = document.getElementById('encourageAudioPlayer');
+      if (!audio) return;
+      if (encourageObjectUrl) {
+        audio.src = encourageObjectUrl;
+        audio.currentTime = 0;
+        audio.play().then(() => {
+          setEncourageAudioStatus('กำลังเล่นไฟล์เสียงที่เลือกไว้');
+        }).catch(() => {
+          setEncourageAudioStatus('กด "เล่นเสียงใหม่" เพื่อเล่นไฟล์เสียง');
         });
-      } catch (e) {}
+        return;
+      }
+      const savedSrc = (localStorage.getItem(ENCOURAGE_AUDIO_SRC_KEY) || '').trim();
+      const candidates = savedSrc ? [savedSrc] : DEFAULT_ENCOURAGE_AUDIO_CANDIDATES;
+      const tryPlay = (idx) => {
+        if (idx >= candidates.length) {
+          setEncourageAudioStatus('ไม่พบไฟล์เสียงในโฟลเดอร์ — กด "เลือกไฟล์เสียง"');
+          return;
+        }
+        const url = candidates[idx];
+        audio.src = url;
+        audio.currentTime = 0;
+        audio.play().then(() => {
+          setEncourageAudioStatus(`กำลังเล่นไฟล์เสียง: ${url}`);
+        }).catch(() => tryPlay(idx + 1));
+      };
+      tryPlay(0);
     }
 
-    function speakEncourageText(text) {
-      try {
-        if (!('speechSynthesis' in window)) return;
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = 'th-TH';
-        utter.rate = 1.02;
-        utter.pitch = 1.05;
-        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-        const thVoice = voices.find(v => /th/i.test(v.lang || ''));
-        if (thVoice) utter.voice = thVoice;
-        window.speechSynthesis.speak(utter);
-      } catch (e) {}
-    }
-
-    let lastEncourageSpeech = '';
     function replayEncourageAudio() {
-      playFanfareChime();
-      if (lastEncourageSpeech) speakEncourageText(lastEncourageSpeech);
+      playEncourageAudioFile();
+    }
+
+    function stopEncourageAudioFile() {
+      const audio = document.getElementById('encourageAudioPlayer');
+      if (!audio) return;
+      try {
+        audio.pause();
+        audio.currentTime = 0;
+      } catch (e) {}
     }
 
     function openEncouragePopup(userName, activity, dist, kcal, durationSec, dateIso) {
@@ -575,14 +600,12 @@
       document.getElementById('encourageMeta').textContent = `${activity} • ${formatThaiDateBE(dateIso)}`;
       document.getElementById('encourageSummary').textContent = `⏱️ ${formatDuration(durationSec)}  |  🔥 ${Math.round(kcal)} kcal  |  🏃 ${Number(dist || 0).toFixed(2)} กม.`;
       document.getElementById('encourageQuote').textContent = `“${quote}”`;
-      lastEncourageSpeech = `ยอดเยี่ยมมากครับ ${userName} ${quote}`;
       modal.classList.remove('hidden');
-      playFanfareChime();
-      setTimeout(() => speakEncourageText(lastEncourageSpeech), 220);
+      playEncourageAudioFile();
     }
 
     function closeEncouragePopup() {
-      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      stopEncourageAudioFile();
       const modal = document.getElementById('encourageModal');
       if (modal) modal.classList.add('hidden');
     }
@@ -1332,7 +1355,6 @@
       document.getElementById('timeSecInput').value = '';
       document.getElementById('paceInput').value = '';
       document.getElementById('hrInput').value = '';
-      getEncourageAudioContext();
       showStatus(`บันทึกเรียบร้อย (${formatThaiDateBE(date)})`);
       openEncouragePopup(selectedUser, activity, dist, kcal, durationSec, date);
     }

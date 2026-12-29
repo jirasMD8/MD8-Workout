@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Med 8 KKU v68 - ส่งข้อมูลการออกกำลังกาย</title>
+  <title>Med 8 KKU v71 - ส่งข้อมูลการออกกำลังกาย</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Itim&family=Kanit:wght@500;600;700;800&family=Mali:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1160,7 +1160,9 @@ function doPost(e) {
       const distRankEl = document.getElementById('statRunWalkDistRank');
       if (!timeValEl || !kcalValEl || !distValEl) return;
 
-      const list = getFilteredSubmissions();
+      const list = (tab === 'personal') ? getSubmissions() : getCompareSubmissions();
+      const rangeSelectorHtml = (tab === 'personal') ? '' : renderCompareRangeSelectorHtml();
+      const rangeLabelText = getCompareRangeLabel();
       const userStats = {};
 
       list.forEach(item => {
@@ -2764,6 +2766,114 @@ function doPost(e) {
       }
     }
 
+    
+    let compareRangeMode = 'auto'; // 'auto' | 'period' | 'monthly' | 'all'
+    let compareSelectedMonth = '';
+
+    function getCurrentMonthIso() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function formatThaiMonthLabel(ym) {
+      if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return ym || '-';
+      const [y, m] = ym.split('-').map(Number);
+      const thaiMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      return `${thaiMonths[m - 1] || m} ${y + 543}`;
+    }
+
+    function getAvailableMonthsList() {
+      const monthSet = new Set();
+      monthSet.add(getCurrentMonthIso());
+      getSubmissions().forEach(item => {
+        const d = String(item?.date || '').trim();
+        if (/^\d{4}-\d{2}/.test(d)) monthSet.add(d.slice(0, 7));
+      });
+      return Array.from(monthSet).sort((a, b) => b.localeCompare(a));
+    }
+
+    function getEffectiveCompareMode() {
+      const p = getActivePeriod();
+      if (compareRangeMode === 'auto') {
+        return p ? 'period' : 'monthly';
+      }
+      if (compareRangeMode === 'period' && !p) {
+        return 'monthly';
+      }
+      return compareRangeMode;
+    }
+
+    function setCompareRangeMode(mode) {
+      compareRangeMode = mode;
+      if (mode === 'monthly' && !compareSelectedMonth) {
+        compareSelectedMonth = getCurrentMonthIso();
+      }
+      openCompareModal(currentModalTab);
+    }
+
+    function setCompareMonth(ym) {
+      compareSelectedMonth = ym || getCurrentMonthIso();
+      compareRangeMode = 'monthly';
+      openCompareModal(currentModalTab);
+    }
+
+    function getCompareSubmissions() {
+      const mode = getEffectiveCompareMode();
+      const all = getSubmissions();
+      if (mode === 'period') {
+        return getFilteredSubmissions();
+      }
+      if (mode === 'monthly') {
+        const targetYm = compareSelectedMonth || getCurrentMonthIso();
+        return all.filter(item => String(item?.date || '').slice(0, 7) === targetYm);
+      }
+      return all;
+    }
+
+    function getCompareRangeLabel() {
+      const mode = getEffectiveCompareMode();
+      const p = getActivePeriod();
+      if (mode === 'period' && p) {
+        return `ช่วงเวลาที่กำหนด: ${formatThaiDateShort(p.start)} – ${formatThaiDateShort(p.end)}`;
+      }
+      if (mode === 'monthly') {
+        const ym = compareSelectedMonth || getCurrentMonthIso();
+        return `รายเดือน: ${formatThaiMonthLabel(ym)}`;
+      }
+      return 'ผลรวมทั้งหมดตั้งแต่เริ่มส่งข้อมูล';
+    }
+
+    function renderCompareRangeSelectorHtml() {
+      const p = getActivePeriod();
+      const activeMode = getEffectiveCompareMode();
+      const currentYm = compareSelectedMonth || getCurrentMonthIso();
+      const months = getAvailableMonthsList();
+
+      const btnBase = 'px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition whitespace-nowrap';
+      const btnActive = 'bg-amber-500/25 border-amber-400/60 text-amber-200 shadow-sm';
+      const btnInactive = 'bg-slate-800 border-slate-700 text-slate-300 hover:text-white hover:bg-slate-700';
+
+      return `
+        <div class="bg-slate-800/80 border border-slate-700/90 rounded-2xl p-2.5 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-1.5">
+              ${p ? `<button type="button" onclick="setCompareRangeMode('period')" class="${btnBase} ${activeMode === 'period' ? btnActive : btnInactive}">📅 ช่วงเวลาที่กำหนด</button>` : ''}
+              <button type="button" onclick="setCompareRangeMode('monthly')" class="${btnBase} ${activeMode === 'monthly' ? btnActive : btnInactive}">🗓️ รายเดือน</button>
+              <button type="button" onclick="setCompareRangeMode('all')" class="${btnBase} ${activeMode === 'all' ? btnActive : btnInactive}">🌐 ทั้งหมด</button>
+            </div>
+            ${activeMode === 'monthly' ? `
+              <select onchange="setCompareMonth(this.value)" class="bg-slate-900 border border-amber-400/50 rounded-xl px-2.5 py-1 text-[11px] text-amber-200 font-semibold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                ${months.map(ym => `<option value="${ym}" ${ym === currentYm ? 'selected' : ''}>${formatThaiMonthLabel(ym)}</option>`).join('')}
+              </select>
+            ` : ''}
+          </div>
+          <div class="text-[11px] text-amber-300/90 font-medium">
+            แสดงผล: <span class="font-bold text-amber-200">${getCompareRangeLabel()}</span>
+          </div>
+        </div>
+      `;
+    }
+
     function openCompareModal(tab) {
       currentModalTab = tab || 'alltable';
       document.getElementById('compareModal').classList.remove('hidden');
@@ -2782,7 +2892,7 @@ function doPost(e) {
       const list = getFilteredSubmissions();
 
       if (tab === 'alltable') {
-        title.textContent = '📋 ตารางรวมเปรียบเทียบทุกคน (ผู้เข้าร่วมในช่วงเวลา)';
+        title.textContent = `📋 ตารางรวมเปรียบเทียบทุกคน (${rangeLabelText})`;
         const agg = {};
         list.forEach(r => {
           const cleanUser = String(r?.user || '').trim();
@@ -2800,8 +2910,8 @@ function doPost(e) {
         const totalKcalAll = rows.reduce((s, x) => s + x.kcal, 0);
         const totalDistAll = rows.reduce((s, x) => s + x.dist, 0);
 
-        body.innerHTML = rows.length === 0
-          ? `<p class="text-center text-slate-400 py-8">ยังไม่มีผู้ส่งข้อมูลในช่วงเวลาที่กำหนด</p>`
+        body.innerHTML = rangeSelectorHtml + (rows.length === 0
+          ? `<p class="text-center text-slate-400 py-8">ยังไม่มีผู้ส่งข้อมูลในช่วงเวลาที่เลือก</p>`
           : `
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs">
             <div class="bg-slate-800 rounded-xl p-2 border border-slate-700">
@@ -2856,10 +2966,20 @@ function doPost(e) {
               </tbody>
             </table>
           </div>
-        `;
+        `);
       } else if (tab === 'personal') {
         title.textContent = `👤 ข้อมูลส่วนบุคคล${selectedUser ? ': ' + selectedUser : ''}`;
-        const userLogs = list.filter(item => item.user === selectedUser).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        const userLogs = list
+          .filter(item => String(item?.user || '').trim() === selectedUser)
+          .sort((a, b) => {
+            const da = String(a.date || '');
+            const db = String(b.date || '');
+            if (da !== db) return da.localeCompare(db);
+            const ta = String(a.timestamp || '');
+            const tb = String(b.timestamp || '');
+            if (ta !== tb) return ta.localeCompare(tb);
+            return (Number(a.id) || 0) - (Number(b.id) || 0);
+          });
         const totalMins = userLogs.reduce((s, r) => s + (parseDurationToMinutes(r.time) || 0), 0);
         const totalDist = userLogs.reduce((s, r) => s + (r.distance || 0), 0);
         const totalKcal = userLogs.reduce((s, r) => s + (r.kcal || 0), 0);
@@ -2873,7 +2993,7 @@ function doPost(e) {
             ${renderAvatarHtml(selectedUser, 'w-14 h-14 text-xl')}
             <div>
               <div class="text-base font-bold text-white">${selectedUser}</div>
-              <div class="text-xs text-slate-400">เพศ${getMemberObj(selectedUser).gender === 'F' ? 'หญิง' : 'ชาย'} • ข้อมูลเฉพาะช่วงเวลาที่กำหนด</div>
+              <div class="text-xs text-slate-400">เพศ${getMemberObj(selectedUser).gender === 'F' ? 'หญิง' : 'ชาย'} • เรียงตามวัน-เวลา ตั้งแต่เริ่มมีการส่งข้อมูล (ผลรวมรายบุคคลทั้งหมด)</div>
             </div>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
@@ -2895,12 +3015,12 @@ function doPost(e) {
             </div>
           </div>
           <div class="space-y-2">
-            <div class="text-xs font-semibold text-slate-300">ประวัติกิจกรรม</div>
+            <div class="text-xs font-semibold text-slate-300">ประวัติกิจกรรม (เรียงตามวัน-เวลา ตั้งแต่เริ่มส่งข้อมูล)</div>
             ${userLogs.length === 0 ? `<p class="text-xs text-slate-500 text-center py-4">ยังไม่มีรายการบันทึกของ ${selectedUser}</p>` : userLogs.map(r => `
               <div class="flex items-center justify-between gap-2 bg-slate-800/60 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-xs">
                 <div class="min-w-0">
                   <div class="font-semibold text-white truncate">${r.activity || 'ออกกำลังกาย'}</div>
-                  <div class="text-[11px] text-slate-400">${r.date || ''}${r.time ? ' • ⏱️ ' + r.time : ''}${r.pace ? ' • Pace ' + r.pace : ''}${r.avgHr ? ' • ' + r.avgHr + ' bpm' : ''}</div>
+                  <div class="text-[11px] text-slate-400">${r.date || ''}${r.timestamp ? ' (' + new Date(r.timestamp).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ')' : ''}${r.time ? ' • ⏱️ ' + r.time : ''}${r.pace ? ' • Pace ' + r.pace : ''}${r.avgHr ? ' • ' + r.avgHr + ' bpm' : ''}</div>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
                   <div class="text-right tabular-nums">
@@ -2917,7 +3037,7 @@ function doPost(e) {
           </div>
         `;
       } else if (tab === 'group') {
-        title.textContent = '👥 ข้อมูลรวมทั้งกลุ่ม (แยกชาย / หญิง)';
+        title.textContent = `👥 ข้อมูลรวมทั้งกลุ่ม แยกชาย/หญิง (${rangeLabelText})`;
         const agg = {};
         list.forEach(r => {
           const cleanUser = String(r?.user || '').trim();
@@ -2968,14 +3088,14 @@ function doPost(e) {
           </div>
         `;
 
-        body.innerHTML = list.length === 0
-          ? `<p class="text-center text-slate-400 py-8">ยังไม่มีผู้ส่งข้อมูลในช่วงเวลาที่กำหนด</p>`
+        body.innerHTML = rangeSelectorHtml + (list.length === 0
+          ? `<p class="text-center text-slate-400 py-8">ยังไม่มีผู้ส่งข้อมูลในช่วงเวลาที่เลือก</p>`
           : `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               ${renderGenderBlock('กลุ่มชาย (Male)', 'text-sky-400', males)}
               ${renderGenderBlock('กลุ่มหญิง (Female)', 'text-pink-400', females)}
-            </div>`;
+            </div>`);
       } else if (tab === 'infographic') {
-        title.textContent = '📊 ภาพเปรียบเทียบ Infographic';
+        title.textContent = `📊 ภาพเปรียบเทียบ Infographic (${rangeLabelText})`;
         const agg = {};
         let grandCount = 0, grandMins = 0, grandKcal = 0, grandDist = 0;
         list.forEach(r => {
@@ -3001,12 +3121,12 @@ function doPost(e) {
         const maxKcal = Math.max(1, ...sortedKcal.map(x => x.kcal));
         const maxDist = Math.max(1, ...sortedDist.map(x => x.dist));
 
-        body.innerHTML = `
+        body.innerHTML = rangeSelectorHtml + `
           <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 border border-emerald-500/30 p-4 sm:p-5 space-y-5">
             <div class="text-center space-y-1">
               <div class="text-xs font-semibold tracking-wider text-emerald-400 uppercase">Med 8 KKU Forever Young</div>
               <div class="text-lg font-bold text-white">สรุปเปรียบเทียบการออกกำลังกาย</div>
-              <div class="inline-block px-3 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-medium">📅 ช่วงเวลา: ${(() => { const p = getActivePeriod(); return p ? `${formatThaiDateShort(p.start)} – ${formatThaiDateShort(p.end)}` : 'ข้อมูลทั้งหมด'; })()}</div>
+              <div class="inline-block px-3 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-medium">📅 ${rangeLabelText}</div>
               <div class="text-[11px] text-slate-300 tabular-nums">ผู้เข้าร่วม ${Object.keys(agg).length} คน • ${grandCount} ครั้ง • ${formatMinutesToHrMin(grandMins)} • ${grandKcal.toLocaleString()} kcal • ${grandDist.toFixed(2)} กม.</div>
             </div>
 

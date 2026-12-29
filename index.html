@@ -448,7 +448,7 @@
           <button type="button" onclick="replayEncourageAudio()" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 font-semibold">🔊 เล่นเสียงใหม่</button>
           <label class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold cursor-pointer">
             📂 เลือกไฟล์เสียง
-            <input id="encourageAudioFileInput" type="file" accept="audio/*" class="hidden" onchange="handleEncourageAudioFile(event)" />
+            <input id="encourageAudioFileInput" type="file" accept="audio/*" multiple class="hidden" onchange="handleEncourageAudioFile(event)" />
           </label>
         </div>
       </div>
@@ -519,68 +519,160 @@
       return `${formatThaiDateBE(iso)} ${pad(d.getHours())}:${pad(d.getMinutes())} น.`;
     }
 
-    const ENCOURAGE_AUDIO_SRC_KEY = 'med8kku_encourage_audio_src_v1';
-    const DEFAULT_ENCOURAGE_AUDIO_CANDIDATES = [
+    const ENCOURAGE_AUDIO_PLAYLIST_KEY = 'med8kku_encourage_audio_playlist_v1';
+    const ACTIVITY_AUDIO_POOLS = {
+      'วิ่ง': [
+        'audio/run_1.mp3',
+        'audio/run_2.mp3',
+        'audio/run_3.mp3'
+      ],
+      'เดิน': [
+        'audio/walk_1.mp3',
+        'audio/walk_2.mp3',
+        'audio/walk_3.mp3'
+      ],
+      'ปั่นจักรยาน': [
+        'audio/bike_1.mp3',
+        'audio/bike_2.mp3'
+      ],
+      'ว่ายน้ำ': [
+        'audio/swim_1.mp3',
+        'audio/swim_2.mp3'
+      ],
+      'เวทเทรนนิ่ง/เคตเทิลเบล': [
+        'audio/strength_1.mp3',
+        'audio/strength_2.mp3'
+      ],
+      'โยคะ/พิลาทิส/ยืดเหยียด': [
+        'audio/stretch_1.mp3',
+        'audio/stretch_2.mp3'
+      ],
+      'อื่นๆ': [
+        'well_done_good_job.mp3',
+        'encourage.mp3',
+        'cheer.mp3'
+      ]
+    };
+    const GLOBAL_AUDIO_FALLBACKS = [
       'well_done_good_job.mp3',
       'encourage.mp3',
       'cheer.mp3'
     ];
-    let encourageObjectUrl = '';
+    let encourageAudioPoolByActivity = {};
+    let encourageObjectUrls = [];
+    let lastEncourageActivity = 'อื่นๆ';
+    let lastPlayedAudioIndexByKey = {};
+
+    function loadCustomAudioPlaylist() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(ENCOURAGE_AUDIO_PLAYLIST_KEY) || '{}');
+        if (raw && typeof raw === 'object') encourageAudioPoolByActivity = raw;
+      } catch (e) {
+        encourageAudioPoolByActivity = {};
+      }
+    }
 
     function setEncourageAudioStatus(msg) {
       const el = document.getElementById('encourageAudioStatus');
       if (el && msg) el.textContent = msg;
     }
 
+    function pickRandomNonRepeating(list, key) {
+      if (!Array.isArray(list) || !list.length) return null;
+      if (list.length === 1) return { item: list[0], idx: 0 };
+      const prevIdx = lastPlayedAudioIndexByKey[key];
+      let idx = Math.floor(Math.random() * list.length);
+      if (idx === prevIdx) idx = (idx + 1) % list.length;
+      lastPlayedAudioIndexByKey[key] = idx;
+      return { item: list[idx], idx };
+    }
+
     function handleEncourageAudioFile(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      if (encourageObjectUrl) URL.revokeObjectURL(encourageObjectUrl);
-      encourageObjectUrl = URL.createObjectURL(file);
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      const actKey = lastEncourageActivity || 'อื่นๆ';
+      encourageObjectUrls.forEach(u => URL.revokeObjectURL(u));
+      encourageObjectUrls = [];
+      const localItems = files.map(file => {
+        const url = URL.createObjectURL(file);
+        encourageObjectUrls.push(url);
+        return { name: file.name, url };
+      });
+      encourageAudioPoolByActivity[actKey] = localItems;
+      try {
+        const serializableUrls = localItems
+          .map(x => x.name)
+          .filter(Boolean);
+        if (serializableUrls.length) {
+          localStorage.setItem(ENCOURAGE_AUDIO_PLAYLIST_KEY, JSON.stringify({
+            ...JSON.parse(localStorage.getItem(ENCOURAGE_AUDIO_PLAYLIST_KEY) || '{}'),
+            [actKey]: serializableUrls
+          }));
+        }
+      } catch (e) {}
+
+      const picked = pickRandomNonRepeating(localItems, 'blob:' + actKey);
       const audio = document.getElementById('encourageAudioPlayer');
-      if (!audio) return;
-      audio.src = encourageObjectUrl;
-      audio.load();
+      if (!audio || !picked) return;
+      audio.src = picked.item.url;
+      audio.currentTime = 0;
       audio.play().then(() => {
-        setEncourageAudioStatus(`กำลังเล่นไฟล์เสียง: ${file.name}`);
+        setEncourageAudioStatus(`สุ่มเล่น (${actKey}): ${picked.item.name} [${localItems.length} ไฟล์]`);
       }).catch(() => {
-        setEncourageAudioStatus(`ผูกไฟล์เสียงแล้ว (${file.name}) กด "เล่นเสียงใหม่"`);
+        setEncourageAudioStatus(`ผูก ${localItems.length} ไฟล์ให้ "${actKey}" แล้ว กด "เล่นเสียงใหม่"`);
       });
       event.target.value = '';
     }
 
-    function playEncourageAudioFile() {
+    function buildCandidatesForActivity(activity) {
+      const key = ACTIVITY_AUDIO_POOLS[activity] ? activity : 'อื่นๆ';
+      const customList = encourageAudioPoolByActivity[key];
+      const baseList = ACTIVITY_AUDIO_POOLS[key] || ACTIVITY_AUDIO_POOLS['อื่นๆ'];
+      const merged = [];
+      if (Array.isArray(customList) && customList.length) {
+        customList.forEach(it => {
+          if (typeof it === 'string') merged.push({ label: it, url: it });
+          else if (it && it.url) merged.push({ label: it.name || it.url, url: it.url });
+        });
+      }
+      baseList.forEach(url => {
+        if (!merged.some(m => m.url === url)) merged.push({ label: url, url });
+      });
+      GLOBAL_AUDIO_FALLBACKS.forEach(url => {
+        if (!merged.some(m => m.url === url)) merged.push({ label: url, url });
+      });
+      return { key, merged };
+    }
+
+    function playEncourageAudioFile(activity = lastEncourageActivity) {
       const audio = document.getElementById('encourageAudioPlayer');
       if (!audio) return;
-      if (encourageObjectUrl) {
-        audio.src = encourageObjectUrl;
-        audio.currentTime = 0;
-        audio.play().then(() => {
-          setEncourageAudioStatus('กำลังเล่นไฟล์เสียงที่เลือกไว้');
-        }).catch(() => {
-          setEncourageAudioStatus('กด "เล่นเสียงใหม่" เพื่อเล่นไฟล์เสียง');
-        });
-        return;
-      }
-      const savedSrc = (localStorage.getItem(ENCOURAGE_AUDIO_SRC_KEY) || '').trim();
-      const candidates = savedSrc ? [savedSrc] : DEFAULT_ENCOURAGE_AUDIO_CANDIDATES;
-      const tryPlay = (idx) => {
-        if (idx >= candidates.length) {
-          setEncourageAudioStatus('ไม่พบไฟล์เสียงในโฟลเดอร์ — กด "เลือกไฟล์เสียง"');
+      lastEncourageActivity = activity || 'อื่นๆ';
+      const { key, merged } = buildCandidatesForActivity(lastEncourageActivity);
+      if (!merged.length) return;
+
+      const remaining = [...merged];
+      const tryNextRandom = () => {
+        if (!remaining.length) {
+          setEncourageAudioStatus(`ไม่พบไฟล์เสียงของ "${key}" — กด "เลือกไฟล์เสียง" (เลือกได้หลายไฟล์)`);
           return;
         }
-        const url = candidates[idx];
-        audio.src = url;
+        const picked = pickRandomNonRepeating(remaining, 'pool:' + key);
+        const chosen = picked.item;
+        remaining.splice(picked.idx, 1);
+
+        audio.src = chosen.url;
         audio.currentTime = 0;
         audio.play().then(() => {
-          setEncourageAudioStatus(`กำลังเล่นไฟล์เสียง: ${url}`);
-        }).catch(() => tryPlay(idx + 1));
+          setEncourageAudioStatus(`สุ่มเล่น (${key}): ${chosen.label}`);
+        }).catch(() => tryNextRandom());
       };
-      tryPlay(0);
+
+      tryNextRandom();
     }
 
     function replayEncourageAudio() {
-      playEncourageAudioFile();
+      playEncourageAudioFile(lastEncourageActivity);
     }
 
     function stopEncourageAudioFile() {
@@ -595,13 +687,15 @@
     function openEncouragePopup(userName, activity, dist, kcal, durationSec, dateIso) {
       const modal = document.getElementById('encourageModal');
       if (!modal) return;
+      const act = activity || 'อื่นๆ';
+      lastEncourageActivity = act;
       const quote = ENCOURAGE_QUOTES[Math.floor(Math.random() * ENCOURAGE_QUOTES.length)];
       document.getElementById('encourageUserTitle').textContent = `🎉 ยอดเยี่ยมมากครับ ${userName}!`;
-      document.getElementById('encourageMeta').textContent = `${activity} • ${formatThaiDateBE(dateIso)}`;
+      document.getElementById('encourageMeta').textContent = `${act} • ${formatThaiDateBE(dateIso)}`;
       document.getElementById('encourageSummary').textContent = `⏱️ ${formatDuration(durationSec)}  |  🔥 ${Math.round(kcal)} kcal  |  🏃 ${Number(dist || 0).toFixed(2)} กม.`;
       document.getElementById('encourageQuote').textContent = `“${quote}”`;
       modal.classList.remove('hidden');
-      playEncourageAudioFile();
+      playEncourageAudioFile(act);
     }
 
     function closeEncouragePopup() {
@@ -1495,6 +1589,7 @@
 
     function init() {
       loadData();
+      loadCustomAudioPlaylist();
       renderDatalist();
       updateSavedCount();
       updateAiBadge();

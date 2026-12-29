@@ -903,26 +903,110 @@
       a.click();
     }
 
+    function normalizeImportedAvatarItem(item, idx) {
+      if (!item) return null;
+      if (typeof item === 'string') {
+        const isImg = item.startsWith('data:image/') || item.startsWith('http');
+        if (!isImg) return null;
+        return { id: 'av_imp_' + idx + '_' + Date.now(), name: 'avatar_' + (idx + 1), fileName: '', dataUrl: item };
+      }
+      if (typeof item !== 'object') return null;
+      const rawUrl = item.dataUrl || item.dataURL || item.image || item.src || item.base64 || item.url || '';
+      const dataUrl = typeof rawUrl === 'string' && rawUrl && !rawUrl.startsWith('data:') && !rawUrl.startsWith('http')
+        ? 'data:image/jpeg;base64,' + rawUrl
+        : rawUrl;
+      if (!dataUrl || typeof dataUrl !== 'string') return null;
+      const id = String(item.id || item.avatarId || ('av_imp_' + idx + '_' + Date.now()));
+      const fileName = String(item.fileName || item.filename || '');
+      const name = String(item.name || item.title || item.label || stripFileExtension(fileName) || ('avatar_' + (idx + 1)));
+      return { id, name, fileName, dataUrl };
+    }
+
     function importAvatarPack(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = e => {
         try {
-          const parsed = JSON.parse(e.target.result);
-          if (Array.isArray(parsed.avatarLibrary)) {
-            avatarLibrary = parsed.avatarLibrary.map(it => ({
-              ...it,
-              name: it.name || stripFileExtension(it.fileName || '')
-            }));
+          let raw = String(e.target.result || '').replace(/^\uFEFF/, '').trim();
+          const parsed = JSON.parse(raw);
+
+          let rawList = [];
+          if (Array.isArray(parsed)) {
+            rawList = parsed;
+          } else if (parsed && typeof parsed === 'object') {
+            rawList = parsed.avatarLibrary || parsed.avatars || parsed.library || parsed.items || parsed.images || [];
+            if (!Array.isArray(rawList) && typeof rawList === 'object') {
+              rawList = Object.entries(rawList).map(([k, v]) =>
+                typeof v === 'string' ? { id: k, name: k, dataUrl: v } : { id: k, ...(v || {}) }
+              );
+            }
           }
-          if (parsed.memberAvatarMap && typeof parsed.memberAvatarMap === 'object') memberAvatarMap = parsed.memberAvatarMap;
+
+          const normalized = rawList
+            .map((it, idx) => normalizeImportedAvatarItem(it, idx))
+            .filter(Boolean);
+
+          const rawMap = (parsed && typeof parsed === 'object')
+            ? (parsed.memberAvatarMap || parsed.avatarMap || parsed.map || {})
+            : {};
+
+          const idRemap = {};
+          const mergedLibrary = [...avatarLibrary];
+          normalized.forEach(item => {
+            const existingIdx = mergedLibrary.findIndex(x => x.id === item.id || x.dataUrl === item.dataUrl);
+            if (existingIdx >= 0) {
+              const oldId = mergedLibrary[existingIdx].id;
+              mergedLibrary[existingIdx] = { ...mergedLibrary[existingIdx], ...item, id: oldId };
+              idRemap[item.id] = oldId;
+            } else {
+              mergedLibrary.push(item);
+              idRemap[item.id] = item.id;
+            }
+          });
+
+          const validIds = new Set(mergedLibrary.map(x => x.id));
+          const mergedMap = { ...memberAvatarMap };
+          if (rawMap && typeof rawMap === 'object') {
+            Object.entries(rawMap).forEach(([userName, avId]) => {
+              if (typeof avId === 'string' && avId.startsWith('data:image/')) {
+                const syntheticId = 'av_map_' + userName;
+                if (!mergedLibrary.some(x => x.id === syntheticId)) {
+                  mergedLibrary.push({ id: syntheticId, name: userName, fileName: userName + '.png', dataUrl: avId });
+                }
+                mergedMap[userName] = syntheticId;
+                return;
+              }
+              const mappedId = idRemap[avId] || avId;
+              if (validIds.has(mappedId)) {
+                mergedMap[userName] = mappedId;
+              } else {
+                const byName = mergedLibrary.find(x => normalizeAvatarKey(x.name) === normalizeAvatarKey(userName));
+                if (byName) mergedMap[userName] = byName.id;
+              }
+            });
+          }
+
+          if (!mergedLibrary.length && !Object.keys(mergedMap).length) {
+            alert('ไม่พบข้อมูลรูปภาพ Avatar ในไฟล์ JSON นี้ครับ');
+            return;
+          }
+
+          avatarLibrary = mergedLibrary;
+          memberAvatarMap = mergedMap;
+          if (autoMatchAvatarsForAllUsers(false) > 0) {
+            // keep matched IDs
+          }
           saveAvatarData();
+
+          const panel = document.getElementById('avatarPickerPanel');
+          if (panel) panel.classList.remove('hidden');
           renderAvatarLibrary();
           renderActiveUserBox();
-          showStatus('นำเข้าคลังรูป Avatar เรียบร้อยแล้ว');
+          showStatus(`นำเข้าคลังรูป Avatar สำเร็จ (${normalized.length} รูป)`);
         } catch (err) {
-          alert('ไฟล์ JSON ไม่ถูกต้องครับ');
+          console.error(err);
+          alert('ไฟล์ JSON ไม่ถูกต้องหรืออ่านไม่ได้ครับ');
         }
       };
       reader.readAsText(file);

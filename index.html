@@ -282,7 +282,7 @@
             <option value="ว่ายน้ำ">ว่ายน้ำ</option>
             <option value="เวทเทรนนิ่ง/เคตเทิลเบล">เวทเทรนนิ่ง / เคตเทิลเบล</option>
             <option value="โยคะ/พิลาทิส/ยืดเหยียด">โยคะ / พิลาทิส / ยืดเหยียด</option>
-            <option value="อื่นๆ">อื่นๆ</option>
+            <option value="อื่นๆ">อื่น</option>
           </select>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
@@ -395,7 +395,7 @@
             <option value="ว่ายน้ำ">ว่ายน้ำ</option>
             <option value="เวทเทรนนิ่ง/เคตเทิลเบล">เวทเทรนนิ่ง / เคตเทิลเบล</option>
             <option value="โยคะ/พิลาทิส/ยืดเหยียด">โยคะ / พิลาทิส / ยืดเหยียด</option>
-            <option value="อื่นๆ">อื่นๆ</option>
+            <option value="อื่นๆ">อื่น</option>
           </select>
         </label>
         <div class="grid grid-cols-2 gap-2">
@@ -433,6 +433,20 @@
     </div>
   </div>
 
+  <!-- Encouragement Popup Modal -->
+  <div id="encourageModal" class="hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this)closeEncouragePopup()">
+    <div class="w-full max-w-sm bg-gradient-to-br from-slate-900 via-emerald-950/60 to-slate-900 border border-emerald-400/50 rounded-3xl p-5 text-center space-y-3 shadow-2xl">
+      <div class="text-4xl">🏅</div>
+      <h2 id="encourageUserTitle" class="text-lg font-extrabold text-emerald-300">ยอดเยี่ยมมากครับ!</h2>
+      <p id="encourageMeta" class="text-xs text-slate-300"></p>
+      <div id="encourageSummary" class="bg-slate-900/80 border border-slate-700 rounded-xl py-2 px-3 text-xs font-bold text-amber-200 tabular-nums"></div>
+      <p id="encourageQuote" class="encourage-quote-font text-lg text-amber-300 px-1"></p>
+      <button type="button" onclick="closeEncouragePopup()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition">
+        รับกำลังใจแล้ว 👍
+      </button>
+    </div>
+  </div>
+
   <script>
     const INITIAL_MEMBERS = [
       { name: 'เกี๊ยก', gender: 'M' }, { name: 'แอ๊ด', gender: 'M' },
@@ -466,6 +480,49 @@
     let periodConfig = { start: '', end: '' };
     let selectedUser = '';
     let currentImageDataUrl = '';
+
+    const THAI_MONTHS_SHORT = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+    const ENCOURAGE_QUOTES = [
+      'สุดยอดมากครับ! ทุกก้าวที่ขยับคือการลงทุนให้สุขภาพแข็งแรงยืนยาว',
+      'ยอดเยี่ยมครับครอบครัว Med 8 KKU รักษามาตรฐานความฟิตแบบนี้ต่อไป',
+      'เก่งมากครับ วันนี้ทำได้แล้ว พรุ่งนี้ค่อยต่อยอดอีกนิด',
+      'เยี่ยมเลยครับ การออกกำลังกายสม่ำเสมอคือยาอายุวัฒนะที่ดีที่สุด',
+      'ปรบมือให้เลยครับ วินัยวันนี้ส่งผลดีกับหัวใจและข้อต่อในระยะยาว'
+    ];
+
+    function formatThaiDateBE(isoDate) {
+      if (!isoDate) return '-';
+      const m = String(isoDate).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (!m) return String(isoDate);
+      const yearBE = parseInt(m[1], 10) + 543;
+      const monthIdx = Math.max(0, Math.min(11, parseInt(m[2], 10) - 1));
+      const day = parseInt(m[3], 10);
+      return `${day} ${THAI_MONTHS_SHORT[monthIdx]} ${yearBE}`;
+    }
+
+    function formatThaiDateTimeBE(dateObjOrIso) {
+      const d = dateObjOrIso instanceof Date ? dateObjOrIso : new Date(dateObjOrIso);
+      if (Number.isNaN(d.getTime())) return formatThaiDateBE(dateObjOrIso);
+      const pad = n => String(n).padStart(2, '0');
+      const iso = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      return `${formatThaiDateBE(iso)} ${pad(d.getHours())}:${pad(d.getMinutes())} น.`;
+    }
+
+    function openEncouragePopup(userName, activity, dist, kcal, durationSec, dateIso) {
+      const modal = document.getElementById('encourageModal');
+      if (!modal) return;
+      const quote = ENCOURAGE_QUOTES[Math.floor(Math.random() * ENCOURAGE_QUOTES.length)];
+      document.getElementById('encourageUserTitle').textContent = `🎉 ยอดเยี่ยมมากครับ ${userName}!`;
+      document.getElementById('encourageMeta').textContent = `${activity} • ${formatThaiDateBE(dateIso)}`;
+      document.getElementById('encourageSummary').textContent = `⏱️ ${formatDuration(durationSec)}  |  🔥 ${Math.round(kcal)} kcal  |  🏃 ${Number(dist || 0).toFixed(2)} กม.`;
+      document.getElementById('encourageQuote').textContent = `“${quote}”`;
+      modal.classList.remove('hidden');
+    }
+
+    function closeEncouragePopup() {
+      const modal = document.getElementById('encourageModal');
+      if (modal) modal.classList.add('hidden');
+    }
 
     function getMemberMotto(name) {
       const k = String(name || '').trim();
@@ -584,7 +641,9 @@
       if (countEl) countEl.textContent = `👥 ${uniqueUsers} คน`;
 
       if (periodConfig.start || periodConfig.end) {
-        textEl.textContent = `${periodConfig.start || '...'} ถึง ${periodConfig.end || '...'}`;
+        const sTxt = periodConfig.start ? formatThaiDateBE(periodConfig.start) : '...';
+        const eTxt = periodConfig.end ? formatThaiDateBE(periodConfig.end) : '...';
+        textEl.textContent = `${sTxt} ถึง ${eTxt}`;
         if (periodConfig.end) {
           const today = new Date(); today.setHours(0,0,0,0);
           const end = new Date(periodConfig.end + 'T00:00:00');
@@ -1159,8 +1218,14 @@
         showStatus('กรุณาเลือกผู้ใช้งานก่อนครับ', 'error');
         return;
       }
-      const date = document.getElementById('dateInput').value;
-      const activity = document.getElementById('activityInput').value;
+      const dateInputEl = document.getElementById('dateInput');
+      const activityInputEl = document.getElementById('activityInput');
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const date = (dateInputEl.value || todayIso).trim();
+      if (!dateInputEl.value) dateInputEl.value = date;
+      const activity = (activityInputEl.value || 'อื่นๆ').trim() || 'อื่นๆ';
+      if (!activityInputEl.value) activityInputEl.value = activity;
+
       const dist = parseFloat(document.getElementById('distInput').value || '0') || 0;
       const kcal = parseFloat(document.getElementById('kcalInput').value || '0') || 0;
       const th = parseInt(document.getElementById('timeHrInput').value || '0', 10) || 0;
@@ -1169,20 +1234,18 @@
       const durationSec = th * 3600 + tm * 60 + ts;
       const pace = document.getElementById('paceInput').value.trim();
       const hr = parseInt(document.getElementById('hrInput').value || '0', 10) || '';
-
-      if (!date || !activity) {
-        showStatus('กรุณาระบุวันที่และกิจกรรมครับ', 'error');
-        return;
-      }
       const isDup = entries.some(e => e.user === selectedUser && e.date === date && e.activity === activity && Number(e.durationSec) === durationSec && Number(e.kcal) === kcal);
       if (isDup) {
         showStatus('พบข้อมูลซ้ำในวันและกิจกรรมเดียวกัน', 'error');
         return;
       }
 
+      const submittedAt = new Date().toISOString();
+      const submittedAtThaiBE = formatThaiDateTimeBE(submittedAt);
       const entry = {
         id: 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        user: selectedUser, date, activity, dist, kcal, durationSec, pace, hr
+        user: selectedUser, date, activityDate: date, submittedDate: date, submittedAt, submittedAtThaiBE,
+        dist, kcal, durationSec, pace, hr
       };
       entries.unshift(entry);
       saveEntries();
@@ -1206,7 +1269,8 @@
       document.getElementById('timeSecInput').value = '';
       document.getElementById('paceInput').value = '';
       document.getElementById('hrInput').value = '';
-      showStatus('บันทึกข้อมูลการออกกำลังกายเรียบร้อยแล้ว');
+      showStatus(`บันทึกเรียบร้อย (${formatThaiDateBE(date)})`);
+      openEncouragePopup(selectedUser, activity, dist, kcal, durationSec, date);
     }
 
     function openEditEntryModal(id) {
@@ -1277,7 +1341,7 @@
           ? mine.map(e => `
             <div class="bg-slate-800 border border-slate-700 rounded-xl p-2.5 flex items-center justify-between gap-2">
               <div>
-                <div class="font-bold text-white">${e.date} • ${e.activity}</div>
+                <div class="font-bold text-white">${formatThaiDateBE(e.date)} • ${e.activity}</div>
                 <div class="text-slate-300 text-[11px]">⏱️ ${formatDuration(e.durationSec)} | 🔥 ${e.kcal} kcal | 🏃 ${Number(e.dist || 0).toFixed(2)} กม.</div>
               </div>
               <button type="button" onclick="openEditEntryModal('${e.id}')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-500/40 text-sky-300 font-semibold">แก้ไข</button>

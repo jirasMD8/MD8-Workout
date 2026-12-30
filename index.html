@@ -110,9 +110,9 @@
           <div id="periodDisplayText" class="text-sm sm:text-base font-extrabold tracking-wide text-amber-200 text-center tabular-nums">ยังไม่ได้กำหนดช่วงเวลา (แสดงทั้งหมด)</div>
         </div>
         <div class="grid grid-cols-2 gap-2">
-          <div class="flex items-center justify-center gap-1.5 h-8 px-2 rounded-xl bg-sky-500/20 border border-sky-400/45 text-sky-200 shadow-sm">
+          <button type="button" id="periodUserCountBtn" onclick="openPeriodMembersModal()" title="กดเพื่อดูรายชื่อสมาชิก (Avatar, ชื่อ, Motto)" class="flex items-center justify-center gap-1.5 h-8 px-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/45 text-sky-200 shadow-sm transition cursor-pointer">
             <span id="periodUserCountBadge" class="text-xs font-bold whitespace-nowrap tabular-nums">👥 0 คน</span>
-          </div>
+          </button>
           <div id="periodRemainingBox" class="flex items-center justify-center gap-1.5 h-8 px-2 rounded-xl bg-emerald-500/20 border border-emerald-400/45 text-emerald-200 shadow-sm">
             <span id="periodRemainingText" class="text-xs font-bold whitespace-nowrap tabular-nums">⏳ ไม่จำกัดเวลา</span>
           </div>
@@ -468,6 +468,21 @@
       <button type="button" onclick="closeEncouragePopup()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition">
         รับกำลังใจแล้ว 👍
       </button>
+    </div>
+  </div>
+
+
+  <!-- Period Members Modal (Male / Female) -->
+  <div id="periodMembersModal" class="hidden fixed inset-0 z-[75] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3" onclick="if(event.target===this)closePeriodMembersModal()">
+    <div class="w-full max-w-md max-h-[88dvh] flex flex-col bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800">
+        <div>
+          <h2 class="text-sm font-bold text-sky-300">👥 รายชื่อสมาชิกเรียง ชาย / หญิง</h2>
+          <p id="periodMembersSubtitle" class="text-[11px] text-slate-400"></p>
+        </div>
+        <button type="button" onclick="closePeriodMembersModal()" class="text-slate-400 hover:text-white text-sm">ปิด ✕</button>
+      </div>
+      <div id="periodMembersBody" class="p-4 overflow-y-auto text-xs space-y-4"></div>
     </div>
   </div>
 
@@ -1632,6 +1647,99 @@
 
     function closeCompareModal() {
       document.getElementById('compareModal').classList.add('hidden');
+    }
+
+
+    function getAvatarDataUrlForUser(userName) {
+      let found = memberAvatarMap[userName] ? avatarLibrary.find(i => i.id === memberAvatarMap[userName]) : null;
+      if (!found) found = findMatchingAvatarForUser(userName);
+      return found ? found.dataUrl : '';
+    }
+
+    function renderMemberRowCard(person, isActiveInPeriod) {
+      const avatarUrl = getAvatarDataUrlForUser(person.name);
+      const motto = getMemberMotto(person.name);
+      const avatarHtml = avatarUrl
+        ? `<img src="${avatarUrl}" alt="${person.name}" class="w-11 h-11 rounded-full object-cover border border-slate-500 shrink-0" />`
+        : `<div class="w-11 h-11 rounded-full bg-slate-700 border border-slate-500 flex items-center justify-center text-sm font-bold text-white shrink-0">${person.name.charAt(0)}</div>`;
+      const statusBadge = isActiveInPeriod
+        ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[10px] font-semibold shrink-0">${person.count} ครั้ง</span>`
+        : `<span class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-400 text-[10px] shrink-0">ยังไม่ส่ง</span>`;
+      return `
+        <div class="flex items-center gap-3 bg-slate-800/85 border border-slate-700/80 rounded-xl p-2.5">
+          ${avatarHtml}
+          <div class="min-w-0 flex-1">
+            <div class="font-bold text-white text-sm truncate">${person.name}</div>
+            <div class="user-motto-display text-amber-300 text-xs truncate">${motto ? `“${motto}”` : 'ไม่มี Motto'}</div>
+          </div>
+          ${statusBadge}
+        </div>
+      `;
+    }
+
+    function openPeriodMembersModal() {
+      const modal = document.getElementById('periodMembersModal');
+      const body = document.getElementById('periodMembersBody');
+      const sub = document.getElementById('periodMembersSubtitle');
+      if (!modal || !body) return;
+
+      const filtered = getFilteredEntries();
+      const countMap = {};
+      filtered.forEach(e => {
+        countMap[e.user] = (countMap[e.user] || 0) + 1;
+      });
+
+      const nameSet = new Set([
+        ...members.map(m => m.name),
+        ...Object.keys(countMap),
+        ...Object.keys(memberMottoMap || {}),
+        ...Object.keys(memberAvatarMap || {})
+      ]);
+      const genderLookup = {};
+      members.forEach(m => { genderLookup[m.name] = m.gender; });
+
+      const people = Array.from(nameSet).filter(Boolean).map(name => ({
+        name,
+        gender: genderLookup[name] === 'F' ? 'F' : 'M',
+        count: countMap[name] || 0
+      }));
+
+      const males = people.filter(p => p.gender === 'M').sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'th'));
+      const females = people.filter(p => p.gender === 'F').sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'th'));
+
+      const activeCount = Object.keys(countMap).length;
+      if (sub) {
+        const rangeText = (periodConfig.start || periodConfig.end)
+          ? `${periodConfig.start ? formatThaiDateBE(periodConfig.start) : '...'} ถึง ${periodConfig.end ? formatThaiDateBE(periodConfig.end) : '...'}`
+          : 'ทั้งหมด';
+        sub.textContent = `ส่งแล้วในช่วงนี้ ${activeCount} คน • ช่วง: ${rangeText}`;
+      }
+
+      const maleSection = `
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-sky-300 font-bold text-xs px-1">
+            <span>👨 กลุ่มชาย (${males.length} คน)</span>
+          </div>
+          ${males.length ? males.map(p => renderMemberRowCard(p, p.count > 0)).join('') : '<p class="text-slate-500 text-center py-2">ไม่มีสมาชิกชาย</p>'}
+        </div>
+      `;
+
+      const femaleSection = `
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-pink-300 font-bold text-xs px-1">
+            <span>👩 กลุ่มหญิง (${females.length} คน)</span>
+          </div>
+          ${females.length ? females.map(p => renderMemberRowCard(p, p.count > 0)).join('') : '<p class="text-slate-500 text-center py-2">ไม่มีสมาชิกหญิง</p>'}
+        </div>
+      `;
+
+      body.innerHTML = maleSection + femaleSection;
+      modal.classList.remove('hidden');
+    }
+
+    function closePeriodMembersModal() {
+      const modal = document.getElementById('periodMembersModal');
+      if (modal) modal.classList.add('hidden');
     }
 
     function init() {

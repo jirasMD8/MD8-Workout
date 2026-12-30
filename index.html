@@ -265,7 +265,7 @@
         <h1>Med 8 KKU Workout</h1>
         <p>บันทึกและเปรียบเทียบสถิติการออกกำลังกาย แพทย์ขอนแก่น รุ่น 8</p>
       </div>
-      <span class="badge">v26.3</span>
+      <span class="badge">v26 Fixed</span>
     </header>
 
     <div class="comp-banner" id="comp-banner">
@@ -289,10 +289,9 @@
         <button class="pill-btn active" data-mode="monthly" onclick="setPeriodMode('monthly')">รายเดือน</button>
         <button class="pill-btn" data-mode="all" onclick="setPeriodMode('all')">ทั้งหมดตั้งแต่เริ่ม</button>
       </div>
-      <div id="month-picker-wrap" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
-        <label for="filter-month-select" style="margin:0;white-space:nowrap;">เลือกเดือน:</label>
-        <select id="filter-month-select" onchange="syncMonthFromSelect()" style="width:auto;min-width:155px;padding:5px 8px;"></select>
-        <input type="month" id="filter-month" onchange="syncMonthFromInput()" style="width:auto;padding:5px 8px;">
+      <div id="month-picker-wrap" style="display:flex;align-items:center;gap:6px;">
+        <label for="filter-month" style="margin:0;white-space:nowrap;">เดือน:</label>
+        <input type="month" id="filter-month" onchange="renderAllViews()" style="width:auto;padding:5px 8px;">
       </div>
       <div id="active-period-label" style="font-size:0.84rem;color:var(--primary);width:100%;"></div>
     </div>
@@ -991,7 +990,6 @@
       document.getElementById("img-preview").innerHTML = "ยังไม่ได้เลือกรูปภาพ";
 
       showStatus("form-status", `บันทึกข้อมูลของ ${record.member} เรียบร้อยแล้ว!`);
-      buildMonthOptions();
       renderAllViews();
     }
 
@@ -1060,7 +1058,6 @@
           }
           populateMemberSelects();
           updateCompBanner();
-          buildMonthOptions();
           renderAllViews();
           showStatus("settings-status", "นำเข้าข้อมูลสำเร็จแล้ว");
         } catch {
@@ -1070,61 +1067,11 @@
       reader.readAsText(file);
     }
 
-
-    function buildMonthOptions() {
-      const selectEl = document.getElementById("filter-month-select");
-      if (!selectEl) return;
-      const currentVal = document.getElementById("filter-month").value || getCurrentMonthStr();
-      const months = new Set([getCurrentMonthStr(), currentVal]);
-
-      getRecords().forEach(r => {
-        if (r.date && /^\d{4}-\d{2}/.test(r.date)) {
-          months.add(r.date.slice(0, 7));
-        }
-      });
-
-      const now = new Date();
-      for (let offset = -12; offset <= 2; offset++) {
-        const d = new Date(now.getFullYear(), now.getMonth() + offset, 1);
-        months.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
-      }
-
-      const sorted = Array.from(months).sort().reverse();
-      const thaiMonths = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
-      selectEl.innerHTML = sorted.map(ym => {
-        const [y, m] = ym.split("-");
-        const thYear = Number(y) + 543;
-        const thLabel = `${thaiMonths[Number(m) - 1] || m} ${thYear} (${ym})`;
-        return `<option value="${ym}">${thLabel}</option>`;
-      }).join("");
-      selectEl.value = currentVal;
-    }
-
-    function syncMonthFromSelect() {
-      const sel = document.getElementById("filter-month-select");
-      const inp = document.getElementById("filter-month");
-      if (sel && inp) inp.value = sel.value;
-      renderAllViews();
-    }
-
-    function syncMonthFromInput() {
-      const sel = document.getElementById("filter-month-select");
-      const inp = document.getElementById("filter-month");
-      if (sel && inp && inp.value) {
-        if (!Array.from(sel.options).some(o => o.value === inp.value)) {
-          buildMonthOptions();
-        }
-        sel.value = inp.value;
-      }
-      renderAllViews();
-    }
-
     function init() {
       populateMemberSelects();
       const today = new Date().toISOString().split("T")[0];
       document.getElementById("date").value = today;
       document.getElementById("filter-month").value = getCurrentMonthStr();
-      buildMonthOptions();
 
       const win = getCompWindow();
       periodMode = (win && win.start && win.end) ? "competition" : "monthly";

@@ -724,11 +724,34 @@
       localStorage.setItem(AVATAR_LIBRARY_KEY, JSON.stringify(avatarLibrary));
       localStorage.setItem(MEMBER_AVATAR_MAP_KEY, JSON.stringify(memberAvatarMap));
     }
+    function normalizeActivityLabel(raw) {
+      const a = String(raw ?? '').trim();
+      if (!a || /^(undefined|null|nan)$/i.test(a)) return 'ไม่ระบุกิจกรรม';
+      return a;
+    }
+
+    function normalizeEntry(row, idx = 0) {
+      const r = row && typeof row === 'object' ? row : {};
+      const rawAct = r.activity ?? r.sport ?? r.type ?? r.workoutType ?? r.exercise ?? r.activityName ?? '';
+      const rawDate = String(r.date || r.activityDate || r.submittedDate || '').slice(0, 10);
+      return {
+        ...r,
+        id: r.id || ('entry_' + idx + '_' + (r.user || 'u') + '_' + rawDate),
+        user: String(r.user || r.name || '').trim(),
+        date: rawDate,
+        activity: normalizeActivityLabel(rawAct),
+        dist: Number(r.dist ?? r.distance ?? 0) || 0,
+        kcal: Number(r.kcal ?? r.calories ?? 0) || 0,
+        durationSec: Number(r.durationSec ?? r.duration_sec ?? 0) || 0
+      };
+    }
+
     function loadData() {
       try { members = JSON.parse(localStorage.getItem(MEMBERS_KEY) || '[]'); } catch (e) { members = []; }
       if (!Array.isArray(members) || !members.length) members = [...INITIAL_MEMBERS];
       try { entries = JSON.parse(localStorage.getItem(ENTRIES_KEY) || '[]'); } catch (e) { entries = []; }
       if (!Array.isArray(entries)) entries = [];
+      entries = entries.map((row, idx) => normalizeEntry(row, idx));
       try { avatarLibrary = JSON.parse(localStorage.getItem(AVATAR_LIBRARY_KEY) || '[]') || []; } catch (e) { avatarLibrary = []; }
       try { memberAvatarMap = JSON.parse(localStorage.getItem(MEMBER_AVATAR_MAP_KEY) || '{}') || {}; } catch (e) { memberAvatarMap = {}; }
       try { memberMottoMap = JSON.parse(localStorage.getItem(MEMBER_MOTTO_MAP_KEY) || '{}') || {}; } catch (e) { memberMottoMap = {}; }
@@ -1293,21 +1316,7 @@
         const res = await fetch(url);
         const data = await res.json();
         if (Array.isArray(data.entries)) {
-          entries = data.entries.map((row, idx) => {
-            const rawAct = row.activity ?? row.sport ?? row.type ?? row.workoutType ?? row.exercise ?? row.activityName ?? '';
-            const normAct = String(rawAct || '').trim();
-            const rawDate = String(row.date || row.activityDate || row.submittedDate || '').slice(0, 10);
-            return {
-              ...row,
-              id: row.id || ('cloud_' + idx + '_' + (row.user || 'u') + '_' + rawDate),
-              user: String(row.user || row.name || '').trim(),
-              date: rawDate,
-              activity: (normAct && normAct.toLowerCase() !== 'undefined' && normAct.toLowerCase() !== 'null') ? normAct : 'ไม่ระบุกิจกรรม',
-              dist: Number(row.dist ?? row.distance ?? 0) || 0,
-              kcal: Number(row.kcal ?? row.calories ?? 0) || 0,
-              durationSec: Number(row.durationSec ?? row.duration_sec ?? 0) || 0
-            };
-          });
+          entries = data.entries.map((row, idx) => normalizeEntry(row, idx));
           saveEntries();
         }
         if (Array.isArray(data.members) && data.members.length) {

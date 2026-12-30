@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Med 8 KKU Workout (v26.3 Restored UI)</title>
+  <title>Med 8 KKU Workout (index_V90)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Itim&family=Kanit:wght@500;600;700;800&family=Mali:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -129,8 +129,14 @@
 
       <!-- Featured Default User Card -->
       <div id="defaultUserCard" class="bg-gradient-to-br from-slate-800/95 via-slate-800/85 to-slate-900/95 border border-slate-700/90 rounded-2xl p-4 shadow-inner relative">
-        <div class="flex items-center justify-between gap-2 mb-2">
-          <span id="defaultBadge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-semibold">★ ค่าเริ่มต้น</span>
+        <div class="flex items-start justify-between gap-2 mb-2">
+          <div class="flex flex-col items-start gap-1.5">
+            <span id="defaultBadge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-semibold">★ ค่าเริ่มต้น</span>
+            <button type="button" id="editAvatarCornerBtn" onclick="toggleAvatarPicker()" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-900/90 hover:bg-slate-700 border border-slate-600/80 text-slate-200 text-[10px] font-semibold shadow transition" title="แก้ไขข้อมูล / รูป Avatar ของตนเอง">
+              <span>✏️</span>
+              <span>แก้ไข</span>
+            </button>
+          </div>
           <span id="activeUserGenderTag" class="ml-auto text-[10px] text-slate-400"></span>
         </div>
         <div class="flex flex-col items-center justify-center text-center space-y-1.5 py-1">
@@ -147,10 +153,6 @@
             ★ ตั้งเป็นค่าเริ่มต้น
           </button>
         </div>
-        <button type="button" id="editAvatarCornerBtn" onclick="toggleAvatarPicker()" class="hidden absolute bottom-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-900/90 hover:bg-slate-700 border border-slate-600/80 text-slate-200 text-[10px] font-semibold shadow transition" title="แก้ไขรูป Avatar ของตนเอง">
-          <span>✏️</span>
-          <span>แก้ไข</span>
-        </button>
       </div>
 
       <!-- User Stats & Ranking Banner -->
@@ -1838,14 +1840,30 @@
     }
 
     async function autoImportAvatarPackFromFolder(showToast = false) {
-      const manifestUrl = `./icon/manifest.json?t=${Date.now()}`;
+      if (location.protocol === 'file:') {
+        if (showToast) showStatus('โหมด file:// โหลด manifest.json ไม่ได้ กรุณาเปิดผ่าน GitHub Pages', 'error');
+        return;
+      }
+      const candidates = [
+        `./icon/manifest.json?t=${Date.now()}`,
+        `icon/manifest.json?t=${Date.now()}`
+      ];
       try {
-        const res = await fetch(manifestUrl, { cache: 'no-store' });
-        if (!res.ok) {
-          if (showToast) showStatus(`ไม่พบไฟล์ icon/manifest.json (HTTP ${res.status})`, 'error');
+        let parsed = null;
+        let lastStatus = '';
+        for (const manifestUrl of candidates) {
+          const res = await fetch(manifestUrl, { cache: 'no-store' });
+          if (!res.ok) {
+            lastStatus = `HTTP ${res.status}`;
+            continue;
+          }
+          parsed = await res.json();
+          break;
+        }
+        if (!parsed) {
+          if (showToast) showStatus(`ไม่พบไฟล์ icon/manifest.json (${lastStatus || '404'})`, 'error');
           return;
         }
-        const parsed = await res.json();
         const basePath = String((parsed && parsed.basePath) || './icon/').replace(/\/+$/, '') + '/';
         const rawList = Array.isArray(parsed?.avatars)
           ? parsed.avatars

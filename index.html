@@ -194,6 +194,9 @@
             <input type="file" accept=".json,application/json" class="hidden" onchange="importAvatarPack(event)" />
           </label>
         </div>
+        <button type="button" onclick="autoImportAvatarPackFromFolder(true)" class="w-full py-1.5 px-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 text-[11px] font-semibold transition">
+          🔄 โหลดรูปจาก icon/manifest.json ใหม่
+        </button>
         <div id="avatarLibraryGrid" class="grid grid-cols-5 gap-2 max-h-48 overflow-y-auto pr-1"></div>
         <p id="emptyLibraryHint" class="text-[11px] text-center text-slate-400 py-2">
           ยังไม่มีรูปในคลัง — กดปุ่มด้านบนเพื่อเพิ่มรูปสมาชิกจากเครื่อง
@@ -1834,17 +1837,23 @@
       if (modal) modal.classList.add('hidden');
     }
 
-    async function autoImportAvatarPackFromFolder() {
+    async function autoImportAvatarPackFromFolder(showToast = false) {
       const manifestUrl = `./icon/manifest.json?t=${Date.now()}`;
       try {
         const res = await fetch(manifestUrl, { cache: 'no-store' });
-        if (!res.ok) return;
+        if (!res.ok) {
+          if (showToast) showStatus(`ไม่พบไฟล์ icon/manifest.json (HTTP ${res.status})`, 'error');
+          return;
+        }
         const parsed = await res.json();
         const basePath = String((parsed && parsed.basePath) || './icon/').replace(/\/+$/, '') + '/';
         const rawList = Array.isArray(parsed?.avatars)
           ? parsed.avatars
           : (Array.isArray(parsed?.avatarLibrary) ? parsed.avatarLibrary : []);
-        if (!rawList.length) return;
+        if (!rawList.length) {
+          if (showToast) showStatus('ไม่พบรายการรูปภาพใน icon/manifest.json', 'error');
+          return;
+        }
 
         const updatedAt = parsed?.updatedAt ? Date.parse(parsed.updatedAt) || Date.now() : Date.now();
         const nextLibrary = rawList.map((item, idx) => {
@@ -1880,8 +1889,9 @@
         saveAvatarData();
         renderAvatarLibrary();
         renderActiveUserBox();
+        if (showToast) showStatus(`โหลดรูปจาก icon/manifest.json สำเร็จ (${nextLibrary.length} รูป)`);
       } catch (e) {
-        // ข้ามเงียบ ๆ หากยังไม่มี manifest.json ในโฟลเดอร์ icon
+        if (showToast) showStatus('โหลด icon/manifest.json ไม่สำเร็จ — ตรวจสอบตำแหน่งไฟล์บนโฮสต์', 'error');
       }
     }
 

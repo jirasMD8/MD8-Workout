@@ -1144,6 +1144,7 @@
     function exportAvatarPack() {
       const payload = {
         version: 2,
+        replaceMode: 'auto',
         exportedAt: new Date().toISOString(),
         avatarLibrary,
         memberAvatarMap,
@@ -1215,8 +1216,12 @@
             ? (parsed.memberMottoMap || {})
             : {};
 
+          const isAutoReplacePack = Boolean(
+            (parsed && typeof parsed === 'object' && (parsed.replaceMode === 'auto' || parsed.version >= 2 || Array.isArray(parsed.avatarLibrary)))
+          );
+
           const idRemap = {};
-          const mergedLibrary = [...avatarLibrary];
+          const mergedLibrary = isAutoReplacePack ? [] : [...avatarLibrary];
           normalized.forEach(item => {
             const existingIdx = mergedLibrary.findIndex(x =>
               x.id === item.id ||
@@ -1224,26 +1229,23 @@
             );
             if (existingIdx >= 0) {
               const oldId = mergedLibrary[existingIdx].id;
-              const incomingTs = Number(item.updatedAt || 0);
-              const existingTs = Number(mergedLibrary[existingIdx].updatedAt || 0);
-              if (incomingTs >= existingTs || item.dataUrl !== mergedLibrary[existingIdx].dataUrl) {
-                mergedLibrary[existingIdx] = { ...mergedLibrary[existingIdx], ...item, id: oldId, updatedAt: incomingTs || Date.now() };
-              }
+              mergedLibrary[existingIdx] = { ...mergedLibrary[existingIdx], ...item, id: oldId, updatedAt: Number(item.updatedAt || Date.now()) };
               idRemap[item.id] = oldId;
             } else {
-              mergedLibrary.push({ ...item, updatedAt: Number(item.updatedAt || Date.now()) });
-              idRemap[item.id] = item.id;
+              const newItem = { ...item, updatedAt: Number(item.updatedAt || Date.now()) };
+              mergedLibrary.push(newItem);
+              idRemap[item.id] = newItem.id;
             }
           });
 
           const validIds = new Set(mergedLibrary.map(x => x.id));
-          const mergedMap = { ...memberAvatarMap };
+          const mergedMap = isAutoReplacePack ? {} : { ...memberAvatarMap };
           if (rawMap && typeof rawMap === 'object') {
             Object.entries(rawMap).forEach(([userName, avId]) => {
               if (typeof avId === 'string' && avId.startsWith('data:image/')) {
                 const syntheticId = 'av_map_' + userName;
                 if (!mergedLibrary.some(x => x.id === syntheticId)) {
-                  mergedLibrary.push({ id: syntheticId, name: userName, fileName: userName + '.png', dataUrl: avId });
+                  mergedLibrary.push({ id: syntheticId, name: userName, fileName: userName + '.png', dataUrl: avId, updatedAt: Date.now() });
                 }
                 mergedMap[userName] = syntheticId;
                 return;
@@ -1265,10 +1267,10 @@
 
           avatarLibrary = mergedLibrary;
           memberAvatarMap = mergedMap;
-          memberManualAvatars = { ...memberManualAvatars, ...rawManual };
+          memberManualAvatars = isAutoReplacePack ? { ...rawManual } : { ...memberManualAvatars, ...rawManual };
           Object.keys(mergedMap).forEach(u => { memberManualAvatars[u] = true; });
           if (rawMottos && typeof rawMottos === 'object') {
-            memberMottoMap = { ...memberMottoMap, ...rawMottos };
+            memberMottoMap = isAutoReplacePack ? { ...rawMottos } : { ...memberMottoMap, ...rawMottos };
             saveMemberMottoMap();
           }
           autoMatchAvatarsForAllUsers(false);
@@ -1832,6 +1834,57 @@
       if (modal) modal.classList.add('hidden');
     }
 
+    async function autoImportAvatarPackFromFolder() {
+      const manifestUrl = `./icon/manifest.json?t=${Date.now()}`;
+      try {
+        const res = await fetch(manifestUrl, { cache: 'no-store' });
+        if (!res.ok) return;
+        const parsed = await res.json();
+        const basePath = String((parsed && parsed.basePath) || './icon/').replace(/\/+$/, '') + '/';
+        const rawList = Array.isArray(parsed?.avatars)
+          ? parsed.avatars
+          : (Array.isArray(parsed?.avatarLibrary) ? parsed.avatarLibrary : []);
+        if (!rawList.length) return;
+
+        const updatedAt = parsed?.updatedAt ? Date.parse(parsed.updatedAt) || Date.now() : Date.now();
+        const nextLibrary = rawList.map((item, idx) => {
+          const name = String(item?.name || stripFileExtension(item?.file || item?.fileName || '') || ('avatar_' + (idx + 1))).trim();
+          const fileName = String(item?.file || item?.fileName || (name + '.png')).trim();
+          const rawUrl = String(item?.dataUrl || item?.url || (basePath + encodeURIComponent(fileName))).trim();
+          const sep = rawUrl.includes('?') ? '&' : '?';
+          const dataUrl = rawUrl.startsWith('data:') ? rawUrl : `${rawUrl}${sep}t=${updatedAt}`;
+          const id = String(item?.id || ('icon_' + normalizeAvatarKey(name).replace(/\s+/g, '_') || idx));
+          return { id, name, fileName, dataUrl, updatedAt };
+        });
+
+        const nextMap = {};
+        nextLibrary.forEach(item => {
+          const matchedMember = members.find(m => normalizeAvatarKey(m.name) === normalizeAvatarKey(item.name));
+          nextMap[matchedMember ? matchedMember.name : item.name] = item.id;
+        });
+
+        const isAutoReplace = !parsed?.replaceMode || parsed.replaceMode === 'auto';
+        avatarLibrary = isAutoReplace ? nextLibrary : [...avatarLibrary, ...nextLibrary];
+        memberAvatarMap = isAutoReplace ? nextMap : { ...memberAvatarMap, ...nextMap };
+        Object.keys(nextMap).forEach(u => { memberManualAvatars[u] = true; });
+
+        if (parsed?.mottos && typeof parsed.mottos === 'object') {
+          memberMottoMap = isAutoReplace ? { ...parsed.mottos } : { ...memberMottoMap, ...parsed.mottos };
+          saveMemberMottoMap();
+        }
+        if (parsed?.memberMottoMap && typeof parsed.memberMottoMap === 'object') {
+          memberMottoMap = { ...memberMottoMap, ...parsed.memberMottoMap };
+          saveMemberMottoMap();
+        }
+
+        saveAvatarData();
+        renderAvatarLibrary();
+        renderActiveUserBox();
+      } catch (e) {
+        // ข้ามเงียบ ๆ หากยังไม่มี manifest.json ในโฟลเดอร์ icon
+      }
+    }
+
     function init() {
       loadData();
       renderDatalist();
@@ -1847,6 +1900,7 @@
         if (mottoInput) mottoInput.value = getMemberMotto(savedDefault);
       }
       renderActiveUserBox();
+      autoImportAvatarPackFromFolder();
     }
 
     init();

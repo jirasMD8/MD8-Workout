@@ -1293,7 +1293,21 @@
         const res = await fetch(url);
         const data = await res.json();
         if (Array.isArray(data.entries)) {
-          entries = data.entries;
+          entries = data.entries.map((row, idx) => {
+            const rawAct = row.activity ?? row.sport ?? row.type ?? row.workoutType ?? row.exercise ?? row.activityName ?? '';
+            const normAct = String(rawAct || '').trim();
+            const rawDate = String(row.date || row.activityDate || row.submittedDate || '').slice(0, 10);
+            return {
+              ...row,
+              id: row.id || ('cloud_' + idx + '_' + (row.user || 'u') + '_' + rawDate),
+              user: String(row.user || row.name || '').trim(),
+              date: rawDate,
+              activity: (normAct && normAct.toLowerCase() !== 'undefined' && normAct.toLowerCase() !== 'null') ? normAct : 'ไม่ระบุกิจกรรม',
+              dist: Number(row.dist ?? row.distance ?? 0) || 0,
+              kcal: Number(row.kcal ?? row.calories ?? 0) || 0,
+              durationSec: Number(row.durationSec ?? row.duration_sec ?? 0) || 0
+            };
+          });
           saveEntries();
         }
         if (Array.isArray(data.members) && data.members.length) {
@@ -1583,7 +1597,7 @@
           ? mine.map(e => `
             <div class="bg-slate-800 border border-slate-700 rounded-xl p-2.5 flex items-center justify-between gap-2">
               <div>
-                <div class="font-bold text-white">${formatThaiDateBE(e.date)} • ${e.activity}</div>
+                <div class="font-bold text-white">${formatThaiDateBE(e.date)} • ${(() => { const a = String(e.activity || e.sport || e.type || '').trim(); return (!a || a.toLowerCase() === 'undefined' || a.toLowerCase() === 'null') ? 'ไม่ระบุกิจกรรม' : a; })()}</div>
                 <div class="text-slate-300 text-[11px]">⏱️ ${formatDuration(e.durationSec)} | 🔥 ${e.kcal} kcal | 🏃 ${Number(e.dist || 0).toFixed(2)} กม.</div>
               </div>
               <button type="button" onclick="openEditEntryModal('${e.id}')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-500/40 text-sky-300 font-semibold">แก้ไข</button>

@@ -494,6 +494,7 @@
     const DEFAULT_USER_KEY = 'med8kku_default_user';
     const AVATAR_LIBRARY_KEY = 'med8kku_avatar_library';
     const MEMBER_AVATAR_MAP_KEY = 'med8kku_member_avatar_map';
+    const MEMBER_MANUAL_AVATAR_KEY = 'med8kku_member_manual_avatars_v1';
     const MEMBER_MOTTO_MAP_KEY = 'med8kku_member_motto_map_v1';
     const PERIOD_KEY = 'med8kku_period_v1';
     const GEMINI_KEY_STORAGE = 'med8kku_gemini_api_key';
@@ -505,6 +506,7 @@
     let entries = [];
     let avatarLibrary = [];
     let memberAvatarMap = {};
+    let memberManualAvatars = {};
     let memberMottoMap = {};
     let periodConfig = { start: '', end: '' };
     let selectedUser = '';
@@ -691,7 +693,7 @@
         selectedUser
       ].filter(Boolean));
       names.forEach(name => {
-        if (!overwriteManual && memberAvatarMap[name]) return;
+        if (!overwriteManual && (memberManualAvatars[name] || memberAvatarMap[name])) return;
         const match = findMatchingAvatarForUser(name);
         if (match && memberAvatarMap[name] !== match.id) {
           memberAvatarMap[name] = match.id;
@@ -713,6 +715,7 @@
     function saveAvatarData() {
       localStorage.setItem(AVATAR_LIBRARY_KEY, JSON.stringify(avatarLibrary));
       localStorage.setItem(MEMBER_AVATAR_MAP_KEY, JSON.stringify(memberAvatarMap));
+      localStorage.setItem(MEMBER_MANUAL_AVATAR_KEY, JSON.stringify(memberManualAvatars));
     }
     function normalizeActivityLabel(raw) {
       const a = String(raw ?? '').trim();
@@ -744,6 +747,7 @@
       entries = entries.map((row, idx) => normalizeEntry(row, idx));
       try { avatarLibrary = JSON.parse(localStorage.getItem(AVATAR_LIBRARY_KEY) || '[]') || []; } catch (e) { avatarLibrary = []; }
       try { memberAvatarMap = JSON.parse(localStorage.getItem(MEMBER_AVATAR_MAP_KEY) || '{}') || {}; } catch (e) { memberAvatarMap = {}; }
+      try { memberManualAvatars = JSON.parse(localStorage.getItem(MEMBER_MANUAL_AVATAR_KEY) || '{}') || {}; } catch (e) { memberManualAvatars = {}; }
       try { memberMottoMap = JSON.parse(localStorage.getItem(MEMBER_MOTTO_MAP_KEY) || '{}') || {}; } catch (e) { memberMottoMap = {}; }
       try { periodConfig = JSON.parse(localStorage.getItem(PERIOD_KEY) || '{"start":"","end":""}') || { start: '', end: '' }; } catch (e) { periodConfig = { start: '', end: '' }; }
     }
@@ -1077,6 +1081,7 @@
         return;
       }
       memberAvatarMap[selectedUser] = avatarId;
+      memberManualAvatars[selectedUser] = true;
       saveAvatarData();
       renderAvatarLibrary();
       renderActiveUserBox();
@@ -1085,6 +1090,7 @@
     function resetMemberAvatar() {
       if (!selectedUser) return;
       delete memberAvatarMap[selectedUser];
+      delete memberManualAvatars[selectedUser];
       saveAvatarData();
       renderAvatarLibrary();
       renderActiveUserBox();
@@ -1104,11 +1110,31 @@
       files.forEach(file => {
         const reader = new FileReader();
         reader.onload = e => {
-          const id = 'av_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
           const baseName = stripFileExtension(file.name || '');
-          avatarLibrary.push({ id, name: baseName, fileName: file.name || '', dataUrl: e.target.result });
+          const normKey = normalizeAvatarKey(baseName);
+          const existingIdx = normKey
+            ? avatarLibrary.findIndex(it => normalizeAvatarKey(it.name || stripFileExtension(it.fileName || '')) === normKey)
+            : -1;
+          const id = existingIdx >= 0
+            ? avatarLibrary[existingIdx].id
+            : ('av_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7));
+          const updatedItem = { id, name: baseName, fileName: file.name || '', dataUrl: e.target.result, updatedAt: Date.now() };
+          if (existingIdx >= 0) {
+            avatarLibrary[existingIdx] = updatedItem;
+          } else {
+            avatarLibrary.push(updatedItem);
+          }
+          members.forEach(m => {
+            if (normalizeAvatarKey(m.name) === normKey) {
+              memberAvatarMap[m.name] = id;
+            }
+          });
+          if (selectedUser && normalizeAvatarKey(selectedUser) === normKey) {
+            memberAvatarMap[selectedUser] = id;
+          }
           saveAvatarData();
           renderAvatarLibrary();
+          renderActiveUserBox();
         };
         reader.readAsDataURL(file);
       });
@@ -1116,12 +1142,23 @@
     }
 
     function exportAvatarPack() {
-      const payload = { avatarLibrary, memberAvatarMap };
-      const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+      const payload = {
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        avatarLibrary,
+        memberAvatarMap,
+        memberManualAvatars,
+        memberMottoMap
+      };
+      const today = new Date().toISOString().slice(0, 10);
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'med8kku_avatars.json';
+      a.href = url;
+      a.download = `med8kku_avatars_${today}.json`;
       a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showStatus(`ส่งออกคลังรูป (med8kku_avatars_${today}.json) พร้อมส่งต่อเข้าเครื่องอื่นแล้ว`);
     }
 
     function normalizeImportedAvatarItem(item, idx) {
@@ -1171,17 +1208,30 @@
           const rawMap = (parsed && typeof parsed === 'object')
             ? (parsed.memberAvatarMap || parsed.avatarMap || parsed.map || {})
             : {};
+          const rawManual = (parsed && typeof parsed === 'object')
+            ? (parsed.memberManualAvatars || {})
+            : {};
+          const rawMottos = (parsed && typeof parsed === 'object')
+            ? (parsed.memberMottoMap || {})
+            : {};
 
           const idRemap = {};
           const mergedLibrary = [...avatarLibrary];
           normalized.forEach(item => {
-            const existingIdx = mergedLibrary.findIndex(x => x.id === item.id || x.dataUrl === item.dataUrl);
+            const existingIdx = mergedLibrary.findIndex(x =>
+              x.id === item.id ||
+              (item.name && normalizeAvatarKey(x.name) === normalizeAvatarKey(item.name))
+            );
             if (existingIdx >= 0) {
               const oldId = mergedLibrary[existingIdx].id;
-              mergedLibrary[existingIdx] = { ...mergedLibrary[existingIdx], ...item, id: oldId };
+              const incomingTs = Number(item.updatedAt || 0);
+              const existingTs = Number(mergedLibrary[existingIdx].updatedAt || 0);
+              if (incomingTs >= existingTs || item.dataUrl !== mergedLibrary[existingIdx].dataUrl) {
+                mergedLibrary[existingIdx] = { ...mergedLibrary[existingIdx], ...item, id: oldId, updatedAt: incomingTs || Date.now() };
+              }
               idRemap[item.id] = oldId;
             } else {
-              mergedLibrary.push(item);
+              mergedLibrary.push({ ...item, updatedAt: Number(item.updatedAt || Date.now()) });
               idRemap[item.id] = item.id;
             }
           });
@@ -1215,9 +1265,13 @@
 
           avatarLibrary = mergedLibrary;
           memberAvatarMap = mergedMap;
-          if (autoMatchAvatarsForAllUsers(false) > 0) {
-            // keep matched IDs
+          memberManualAvatars = { ...memberManualAvatars, ...rawManual };
+          Object.keys(mergedMap).forEach(u => { memberManualAvatars[u] = true; });
+          if (rawMottos && typeof rawMottos === 'object') {
+            memberMottoMap = { ...memberMottoMap, ...rawMottos };
+            saveMemberMottoMap();
           }
+          autoMatchAvatarsForAllUsers(false);
           saveAvatarData();
 
           const panel = document.getElementById('avatarPickerPanel');

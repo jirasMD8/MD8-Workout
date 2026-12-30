@@ -455,16 +455,6 @@
       <p id="encourageQuote" class="encourage-quote-font text-lg text-amber-300 px-1"></p>
       <p id="encourageCountdownText" class="text-[11px] text-emerald-200/90 tabular-nums">กำลังกลับไปหน้าเริ่มต้นใน 8 วินาที...</p>
       <audio id="encourageAudioPlayer" preload="auto" class="hidden"></audio>
-      <div class="bg-slate-900/70 border border-amber-400/30 rounded-xl px-3 py-2 text-[11px] text-amber-200 space-y-1.5">
-        <div id="encourageAudioStatus" class="truncate">ไฟล์เสียง: mario-hey-you-very-good-see-you-next-time.mp3</div>
-        <div class="flex items-center justify-center gap-2">
-          <button type="button" onclick="playEncourageAudio()" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 font-semibold">🔊 เล่นเสียงอีกครั้ง</button>
-          <label class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold cursor-pointer">
-            📂 เลือกไฟล์เสียงจากเครื่อง
-            <input type="file" accept="audio/*" class="hidden" onchange="handleCustomMarioAudio(event)" />
-          </label>
-        </div>
-      </div>
       <button type="button" onclick="closeEncouragePopup()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition">
         รับกำลังใจแล้ว 👍
       </button>
@@ -1316,7 +1306,21 @@
         const res = await fetch(url);
         const data = await res.json();
         if (Array.isArray(data.entries)) {
-          entries = data.entries.map((row, idx) => normalizeEntry(row, idx));
+          const localByKey = new Map();
+          entries.forEach(e => {
+            const k = `${e.user}|${e.date}|${Number(e.durationSec)||0}|${Number(e.dist)||0}`;
+            if (e.activity && !/^(ไม่ระบุกิจกรรม|undefined|null)$/i.test(e.activity)) {
+              localByKey.set(k, e.activity);
+            }
+          });
+          entries = data.entries.map((row, idx) => {
+            const norm = normalizeEntry(row, idx);
+            if (/^(ไม่ระบุกิจกรรม|undefined|null)$/i.test(norm.activity)) {
+              const k = `${norm.user}|${norm.date}|${Number(norm.durationSec)||0}|${Number(norm.dist)||0}`;
+              if (localByKey.has(k)) norm.activity = localByKey.get(k);
+            }
+            return norm;
+          });
           saveEntries();
         }
         if (Array.isArray(data.members) && data.members.length) {
@@ -1417,7 +1421,7 @@
       const entry = {
         id: 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         user: selectedUser, date, activityDate: date, submittedDate: date, submittedAt, submittedAtThaiBE,
-        dist, kcal, durationSec, pace, hr
+        activity, dist, kcal, durationSec, pace, hr
       };
       entries.unshift(entry);
       saveEntries();
@@ -1606,7 +1610,7 @@
           ? mine.map(e => `
             <div class="bg-slate-800 border border-slate-700 rounded-xl p-2.5 flex items-center justify-between gap-2">
               <div>
-                <div class="font-bold text-white">${formatThaiDateBE(e.date)} • ${(() => { const a = String(e.activity || e.sport || e.type || '').trim(); return (!a || a.toLowerCase() === 'undefined' || a.toLowerCase() === 'null') ? 'ไม่ระบุกิจกรรม' : a; })()}</div>
+                <div class="font-bold text-white">${formatThaiDateBE(e.date)} • ${normalizeActivityLabel(e.activity ?? e.sport ?? e.type)}</div>
                 <div class="text-slate-300 text-[11px]">⏱️ ${formatDuration(e.durationSec)} | 🔥 ${e.kcal} kcal | 🏃 ${Number(e.dist || 0).toFixed(2)} กม.</div>
               </div>
               <button type="button" onclick="openEditEntryModal('${e.id}')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-500/40 text-sky-300 font-semibold">แก้ไข</button>

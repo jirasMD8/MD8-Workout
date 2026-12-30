@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Med 8 KKU Workout (index_V90)</title>
+  <title>Med 8 KKU Workout (index_V91)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Itim&family=Kanit:wght@500;600;700;800&family=Mali:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1080,6 +1080,54 @@
       renderAvatarLibrary();
     }
 
+    function compressAvatarDataUrl(dataUrl, maxSize = 180, quality = 0.82) {
+      return new Promise(resolve => {
+        if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
+          resolve(dataUrl || '');
+          return;
+        }
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxSize / Math.max(img.width || maxSize, img.height || maxSize));
+          const w = Math.max(1, Math.round((img.width || maxSize) * scale));
+          const h = Math.max(1, Math.round((img.height || maxSize) * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          try {
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          } catch (e) {
+            resolve(dataUrl);
+          }
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    async function syncAvatarToCloud(userName, avatarItem, motto = '') {
+      const url = getSyncUrl();
+      if (!url || !userName || !avatarItem) return;
+      const compactUrl = await compressAvatarDataUrl(avatarItem.dataUrl, 180, 0.82);
+      fetch(url, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'upsert_avatar',
+          user: userName,
+          name: avatarItem.name || userName,
+          fileName: avatarItem.fileName || '',
+          avatarId: avatarItem.id,
+          dataUrl: compactUrl,
+          motto: motto || getMemberMotto(userName),
+          updatedAt: Date.now()
+        })
+      }).catch(() => {});
+    }
+
     function selectAvatarForMember(avatarId) {
       if (!selectedUser) {
         alert('กรุณาพิมพ์หรือเลือกชื่อผู้ใช้งานก่อนเลือกรูปครับ');
@@ -1090,6 +1138,8 @@
       saveAvatarData();
       renderAvatarLibrary();
       renderActiveUserBox();
+      const chosen = avatarLibrary.find(it => it.id === avatarId);
+      if (chosen) syncAvatarToCloud(selectedUser, chosen, getMemberMotto(selectedUser));
     }
 
     function resetMemberAvatar() {
@@ -1136,6 +1186,8 @@
           });
           if (selectedUser && normalizeAvatarKey(selectedUser) === normKey) {
             memberAvatarMap[selectedUser] = id;
+            memberManualAvatars[selectedUser] = true;
+            syncAvatarToCloud(selectedUser, updatedItem, getMemberMotto(selectedUser));
           }
           saveAvatarData();
           renderAvatarLibrary();
@@ -1389,6 +1441,40 @@
           saveMembers();
           renderDatalist();
         }
+        if (Array.isArray(data.avatars) && data.avatars.length) {
+          const libById = new Map(avatarLibrary.map(it => [it.id, it]));
+          data.avatars.forEach(item => {
+            if (!item || !item.dataUrl) return;
+            const id = String(item.id || ('cloud_' + normalizeAvatarKey(item.name || item.user || 'av').replace(/\s+/g, '_')));
+            const prev = libById.get(id);
+            if (!prev || Number(item.updatedAt || 0) >= Number(prev.updatedAt || 0)) {
+              libById.set(id, {
+                id,
+                name: String(item.name || item.user || 'avatar'),
+                fileName: String(item.fileName || ''),
+                dataUrl: item.dataUrl,
+                updatedAt: Number(item.updatedAt || Date.now())
+              });
+            }
+          });
+          avatarLibrary = Array.from(libById.values());
+        }
+        if (data.memberAvatarMap && typeof data.memberAvatarMap === 'object') {
+          Object.entries(data.memberAvatarMap).forEach(([u, avId]) => {
+            if (u && avId && !memberManualAvatars[u]) {
+              memberAvatarMap[u] = avId;
+            }
+          });
+        }
+        if (data.mottos && typeof data.mottos === 'object') {
+          Object.entries(data.mottos).forEach(([u, m]) => {
+            if (u && m && !memberMottoMap[u]) memberMottoMap[u] = m;
+          });
+          saveMemberMottoMap();
+        }
+        saveAvatarData();
+        renderAvatarLibrary();
+        renderActiveUserBox();
         renderPeriodBanner();
         renderUserStats();
         if (showToast) showStatus('ซิงค์ข้อมูลจากฐานข้อมูลกลางเรียบร้อย');
@@ -1397,7 +1483,7 @@
       }
     }
     function copyAppsScriptTemplate() {
-      const tpl = `function doPost(e){const d=JSON.parse(e.postData.contents);const ss=SpreadsheetApp.getActiveSpreadsheet();const sh=ss.getSheetByName('Workouts')||ss.insertSheet('Workouts');sh.appendRow([new Date(),d.action||'',d.user||d.name||'',d.date||'',d.activity||'',d.dist||0,d.kcal||0,d.durationSec||0,d.pace||'',d.hr||'',d.motto||'']);return ContentService.createTextOutput(JSON.stringify({ok:true})).setMimeType(ContentService.MimeType.JSON);}`;
+      const tpl = `function doPost(e){const d=JSON.parse(e.postData.contents);const ss=SpreadsheetApp.getActiveSpreadsheet();if(d.action==='upsert_avatar'){const shAv=ss.getSheetByName('Avatars')||ss.insertSheet('Avatars');shAv.appendRow([new Date(),d.user||'',d.name||'',d.avatarId||'',d.dataUrl||'',d.motto||'',d.updatedAt||Date.now()]);return ContentService.createTextOutput(JSON.stringify({ok:true})).setMimeType(ContentService.MimeType.JSON);}const sh=ss.getSheetByName('Workouts')||ss.insertSheet('Workouts');sh.appendRow([new Date(),d.action||'',d.user||d.name||'',d.date||'',d.activity||'',d.dist||0,d.kcal||0,d.durationSec||0,d.pace||'',d.hr||'',d.motto||'']);return ContentService.createTextOutput(JSON.stringify({ok:true})).setMimeType(ContentService.MimeType.JSON);}`;
       navigator.clipboard.writeText(tpl).then(() => showStatus('คัดลอกโค้ด Apps Script แล้ว'));
     }
 
@@ -1890,17 +1976,31 @@
           nextMap[matchedMember ? matchedMember.name : item.name] = item.id;
         });
 
-        const isAutoReplace = !parsed?.replaceMode || parsed.replaceMode === 'auto';
-        avatarLibrary = isAutoReplace ? nextLibrary : [...avatarLibrary, ...nextLibrary];
-        memberAvatarMap = isAutoReplace ? nextMap : { ...memberAvatarMap, ...nextMap };
-        Object.keys(nextMap).forEach(u => { memberManualAvatars[u] = true; });
+        const libById = new Map(avatarLibrary.map(it => [it.id, it]));
+        nextLibrary.forEach(item => {
+          const prev = libById.get(item.id);
+          if (!prev || Number(item.updatedAt || 0) >= Number(prev.updatedAt || 0)) {
+            libById.set(item.id, item);
+          }
+        });
+        avatarLibrary = Array.from(libById.values());
+
+        Object.entries(nextMap).forEach(([userName, avId]) => {
+          if (!memberManualAvatars[userName] && !memberAvatarMap[userName]) {
+            memberAvatarMap[userName] = avId;
+          }
+        });
 
         if (parsed?.mottos && typeof parsed.mottos === 'object') {
-          memberMottoMap = isAutoReplace ? { ...parsed.mottos } : { ...memberMottoMap, ...parsed.mottos };
+          Object.entries(parsed.mottos).forEach(([u, m]) => {
+            if (!memberMottoMap[u]) memberMottoMap[u] = m;
+          });
           saveMemberMottoMap();
         }
         if (parsed?.memberMottoMap && typeof parsed.memberMottoMap === 'object') {
-          memberMottoMap = { ...memberMottoMap, ...parsed.memberMottoMap };
+          Object.entries(parsed.memberMottoMap).forEach(([u, m]) => {
+            if (!memberMottoMap[u]) memberMottoMap[u] = m;
+          });
           saveMemberMottoMap();
         }
 

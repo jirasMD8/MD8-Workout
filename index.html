@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Med 8 KKU Workout (index_V93_1)</title>
+  <title>Med 8 KKU Workout (index_V94)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Itim&family=Kanit:wght@500;600;700;800&family=Mali:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -274,9 +274,14 @@
       <!-- Quick Data + Date -->
       <div class="space-y-2.5 text-xs">
         <div class="space-y-1">
-          <label for="dateInput" class="block text-[11px] font-semibold text-slate-300">📅 วัน / เดือน / ปี</label>
-          <input id="dateInput" type="date" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          <div id="dateInputBEPreview" class="text-[11px] text-emerald-300 font-semibold px-1">พ.ศ.: -</div>
+          <label for="dateInput" class="block text-[11px] font-semibold text-slate-300">📅 วัน / เดือน / ปี (พ.ศ.)</label>
+          <div class="relative w-full">
+            <div id="dateInputBEDisplay" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-semibold text-emerald-200 flex items-center justify-between pointer-events-none tabular-nums">
+              <span id="dateInputBEValue">-</span>
+              <span class="text-slate-400 text-xs">▾</span>
+            </div>
+            <input id="dateInput" type="date" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+          </div>
         </div>
         <div class="space-y-1">
           <label for="activityInput" class="block text-[11px] font-semibold text-slate-300">🏅 กิจกรรม</label>
@@ -584,6 +589,14 @@
       const yearBE = parseInt(m[1], 10) + 543;
       const monthIdx = Math.max(0, Math.min(11, parseInt(m[2], 10) - 1));
       return `${THAI_MONTHS_SHORT[monthIdx]} พ.ศ. ${yearBE}`;
+    }
+
+    function formatThaiDateSlashBE(isoDate) {
+      if (!isoDate) return '-';
+      const m = String(isoDate).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (!m) return String(isoDate);
+      const yearBE = parseInt(m[1], 10) + 543;
+      return `${m[3]}/${m[2]}/${yearBE}`;
     }
 
     const DEFAULT_ENCOURAGE_AUDIO_CANDIDATES = [
@@ -1602,7 +1615,9 @@
     function applyParsedWorkoutFields(parsed) {
       const filled = [];
       if (parsed.date && /^\d{4}-\d{2}-\d{2}$/.test(parsed.date)) {
-        document.getElementById('dateInput').value = parsed.date;
+        const dInp = document.getElementById('dateInput');
+        dInp.value = parsed.date;
+        dInp.dispatchEvent(new Event('change'));
         filled.push('วันที่');
       }
       if (parsed.activity) {
@@ -2277,9 +2292,9 @@
       updateAiBadge();
       updateSyncBadge();
       const dateInp = document.getElementById('dateInput');
-      const dateBeEl = document.getElementById('dateInputBEPreview');
+      const dateBeEl = document.getElementById('dateInputBEValue');
       const syncDateBePreview = () => {
-        if (dateBeEl) dateBeEl.textContent = `พ.ศ.: ${formatThaiDateFullBE(dateInp.value)}`;
+        if (dateBeEl) dateBeEl.textContent = `${formatThaiDateSlashBE(dateInp.value)} (${formatThaiDateFullBE(dateInp.value)})`;
       };
       dateInp.value = new Date().toISOString().slice(0, 10);
       dateInp.addEventListener('change', syncDateBePreview);

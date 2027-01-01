@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Med 8 KKU Workout (index_V92)</title>
+  <title>Med 8 KKU Workout (index_V93)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Itim&family=Kanit:wght@500;600;700;800&family=Mali:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1519,6 +1519,197 @@
       reader.readAsDataURL(file);
     }
 
+    function preprocessImageForOcr(dataUrl) {
+      return new Promise(resolve => {
+        if (!dataUrl || typeof dataUrl !== 'string') {
+          resolve(dataUrl);
+          return;
+        }
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const w0 = img.naturalWidth || img.width || 800;
+            const h0 = img.naturalHeight || img.height || 800;
+            const minDim = Math.min(w0, h0);
+            const scale = minDim < 1200 ? Math.min(2.2, 1200 / Math.max(1, minDim)) : (Math.max(w0, h0) > 2200 ? 2200 / Math.max(w0, h0) : 1);
+            const w = Math.max(1, Math.round(w0 * scale));
+            const h = Math.max(1, Math.round(h0 * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+
+            const imageData = ctx.getImageData(0, 0, w, h);
+            const d = imageData.data;
+            let lumSum = 0;
+            const pxCount = d.length / 4;
+            for (let i = 0; i < d.length; i += 4) {
+              lumSum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            }
+            const avgLum = lumSum / Math.max(1, pxCount);
+            const isDark = avgLum < 115;
+
+            // Grayscale + contrast boost + auto-invert dark mode screenshots
+            const contrast = 1.45;
+            for (let i = 0; i < d.length; i += 4) {
+              let lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+              if (isDark) lum = 255 - lum;
+              lum = (lum - 128) * contrast + 128;
+              lum = Math.max(0, Math.min(255, lum));
+              d[i] = lum;
+              d[i + 1] = lum;
+              d[i + 2] = lum;
+            }
+            ctx.putImageData(imageData, 0, 0);
+            resolve(canvas.toDataURL('image/png'));
+          } catch (e) {
+            resolve(dataUrl);
+          }
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    function applyParsedWorkoutFields(parsed) {
+      const filled = [];
+      if (parsed.date && /^\d{4}-\d{2}-\d{2}$/.test(parsed.date)) {
+        document.getElementById('dateInput').value = parsed.date;
+        filled.push('วันที่');
+      }
+      if (parsed.activity) {
+        const actSel = document.getElementById('activityInput');
+        const validActs = Array.from(actSel.options).map(o => o.value).filter(Boolean);
+        const raw = String(parsed.activity).trim();
+        let matched = validActs.find(v => v === raw);
+        if (!matched) {
+          if (/วิ่ง|run/i.test(raw)) matched = 'วิ่ง';
+          else if (/เดิน|walk/i.test(raw)) matched = 'เดิน';
+          else if (/ปั่น|cycl|bike/i.test(raw)) matched = 'ปั่นจักรยาน';
+          else if (/ว่าย|swim/i.test(raw)) matched = 'ว่ายน้ำ';
+          else if (/เวท|เคตเทิล|kettlebell|strength|weight/i.test(raw)) matched = 'เวทเทรนนิ่ง/เคตเทิลเบล';
+          else if (/โยคะ|พิลาทิส|ยืด|yoga|pilates|stretch/i.test(raw)) matched = 'โยคะ/พิลาทิส/ยืดเหยียด';
+        }
+        if (matched) {
+          actSel.value = matched;
+          filled.push('กิจกรรม');
+        }
+      }
+      if (parsed.dist_km != null && parsed.dist_km > 0 && parsed.dist_km <= 300) {
+        document.getElementById('distInput').value = Number(parsed.dist_km).toFixed(2);
+        filled.push('ระยะทาง');
+      }
+      if (parsed.kcal != null && parsed.kcal > 0 && parsed.kcal <= 10000) {
+        document.getElementById('kcalInput').value = Math.round(Number(parsed.kcal));
+        filled.push('แคลอรี่');
+      }
+      if (parsed.duration_sec != null && parsed.duration_sec > 0 && parsed.duration_sec < 86400) {
+        const total = Math.round(Number(parsed.duration_sec));
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60);
+        const s = total % 60;
+        document.getElementById('timeHrInput').value = h;
+        document.getElementById('timeMinInput').value = String(m).padStart(2, '0');
+        document.getElementById('timeSecInput').value = String(s).padStart(2, '0');
+        filled.push('เวลา');
+      }
+      if (parsed.pace && /^\d{1,2}:\d{2}$/.test(String(parsed.pace).trim())) {
+        document.getElementById('paceInput').value = String(parsed.pace).trim();
+        filled.push('Pace');
+      } else if (parsed.dist_km > 0 && parsed.duration_sec > 0) {
+        const secPerKm = Number(parsed.duration_sec) / Number(parsed.dist_km);
+        if (secPerKm >= 120 && secPerKm <= 1800) {
+          const pm = Math.floor(secPerKm / 60);
+          const ps = Math.round(secPerKm % 60);
+          const normPm = ps === 60 ? pm + 1 : pm;
+          const normPs = ps === 60 ? 0 : ps;
+          document.getElementById('paceInput').value = `${normPm}:${String(normPs).padStart(2, '0')}`;
+        }
+      }
+      if (parsed.hr != null) {
+        const hrNum = Math.round(Number(parsed.hr));
+        if (hrNum >= 40 && hrNum <= 220) {
+          document.getElementById('hrInput').value = hrNum;
+          filled.push('HR');
+        }
+      }
+      return filled;
+    }
+
+    async function callGeminiVisionForWorkout(dataUrl, apiKey, model) {
+      const m = String(dataUrl || '').match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+      if (!m) throw new Error('Invalid image data URL');
+      const mimeType = m[1];
+      const base64Data = m[2];
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const prompt = [
+        'อ่านรูปสรุปผลออกกำลังกาย (Huawei Health, Amazfit, Strava, Garmin, Apple Watch ฯลฯ) แล้วตอบเป็น JSON เท่านั้น ไม่มีคำอธิบายอื่น',
+        'ใช้รูปแบบนี้:',
+        '{"date":"YYYY-MM-DD หรือ null","activity":"วิ่ง|เดิน|ปั่นจักรยาน|ว่ายน้ำ|เวทเทรนนิ่ง/เคตเทิลเบล|โยคะ/พิลาทิส/ยืดเหยียด|อื่นๆ","dist_km":number หรือ null,"kcal":number หรือ null,"duration_sec":number หรือ null,"pace":"m:ss หรือ null","hr":number หรือ null}',
+        'หมายเหตุ: ถ้าเป็นปี พ.ศ. ให้แปลงเป็น ค.ศ. (ลบ 543), hr คืออัตราการเต้นหัวใจเฉลี่ย (bpm) ช่วง 40-220, duration_sec คือเวลารวมเป็นวินาที'
+      ].join('\n');
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { text: prompt },
+              { inline_data: { mime_type: mimeType, data: base64Data } }
+            ]
+          }],
+          generationConfig: {
+            temperature: 0.1,
+            response_mime_type: 'application/json'
+          }
+        })
+      });
+      if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+      const json = await res.json();
+      const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const cleaned = rawText.replace(/```json|```/gi, '').trim();
+      const startIdx = cleaned.indexOf('{');
+      const endIdx = cleaned.lastIndexOf('}');
+      if (startIdx < 0 || endIdx <= startIdx) throw new Error('Gemini JSON not found');
+      return JSON.parse(cleaned.slice(startIdx, endIdx + 1));
+    }
+
+    function parseTesseractText(rawText) {
+      const text = String(rawText || '').replace(/,/g, '');
+      const out = { dist_km: null, kcal: null, duration_sec: null, pace: null, hr: null };
+
+      const kmMatch = text.match(/(\d+(?:\.\d{1,2})?)\s*(?:km|กม\.?)/i);
+      if (kmMatch) out.dist_km = parseFloat(kmMatch[1]);
+
+      const kcalMatch = text.match(/(\d{2,5})\s*(?:kcal|cal|กิโลแคลอรี)/i);
+      if (kcalMatch) out.kcal = parseInt(kcalMatch[1], 10);
+
+      const paceMatch = text.match(/(\d{1,2})[:'’](\d{2})\s*(?:"|\/km|min\/km|ต่อ\s*กม)?/i);
+      if (paceMatch && /pace|\/km|min\/km|['’]/i.test(paceMatch[0])) {
+        out.pace = `${parseInt(paceMatch[1], 10)}:${paceMatch[2]}`;
+      }
+
+      const hmsMatch = text.match(/\b(\d{1,2}):(\d{2}):(\d{2})\b/);
+      if (hmsMatch) {
+        out.duration_sec = parseInt(hmsMatch[1], 10) * 3600 + parseInt(hmsMatch[2], 10) * 60 + parseInt(hmsMatch[3], 10);
+      } else {
+        const msMatch = text.match(/\b(\d{1,2}):(\d{2})\b/);
+        if (msMatch && (!out.pace || `${parseInt(msMatch[1], 10)}:${msMatch[2]}` !== out.pace)) {
+          out.duration_sec = parseInt(msMatch[1], 10) * 60 + parseInt(msMatch[2], 10);
+        }
+      }
+
+      const hrMatch = text.match(/(\d{2,3})\s*(?:bpm|ครั้ง\/นาที)/i);
+      if (hrMatch) {
+        const hrVal = parseInt(hrMatch[1], 10);
+        if (hrVal >= 40 && hrVal <= 220) out.hr = hrVal;
+      }
+
+      return out;
+    }
+
     async function runOcrOnCurrentImage() {
       if (!currentImageDataUrl) return;
       const bar = document.getElementById('ocrStatusBar');
@@ -1528,15 +1719,36 @@
       bar.classList.remove('hidden');
       spin.classList.remove('hidden');
       rescan.classList.add('hidden');
-      txt.textContent = 'กำลังอ่านตัวเลขจากรูปภาพ...';
+
+      const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+      const model = (localStorage.getItem(GEMINI_MODEL_STORAGE) || 'gemini-2.5-flash').trim();
+
       try {
-        const res = await Tesseract.recognize(currentImageDataUrl, 'eng');
+        if (apiKey) {
+          txt.textContent = '✨ กำลังอ่านตัวเลขด้วย Gemini AI Vision...';
+          try {
+            const aiParsed = await callGeminiVisionForWorkout(currentImageDataUrl, apiKey, model);
+            const filled = applyParsedWorkoutFields(aiParsed || {});
+            txt.textContent = filled.length
+              ? `✨ Gemini อ่านได้: ${filled.join(', ')} — กรุณาตรวจสอบก่อนบันทึก`
+              : '✨ Gemini ไม่พบตัวเลขชัด กรุณากรอกเองได้เลยครับ';
+            return;
+          } catch (aiErr) {
+            console.warn('Gemini Vision fallback to Tesseract:', aiErr);
+            txt.textContent = 'Gemini ขัดข้อง กำลังสลับไปใช้ OCR สำรอง...';
+          }
+        } else {
+          txt.textContent = 'กำลังปรับคมชัดและอ่านตัวเลขจากรูปภาพ...';
+        }
+
+        const processedUrl = await preprocessImageForOcr(currentImageDataUrl);
+        const res = await Tesseract.recognize(processedUrl, 'eng');
         const text = (res && res.data && res.data.text) ? res.data.text : '';
-        const km = text.match(/(\d+(?:\.\d{1,2})?)\s*km/i);
-        const kcal = text.match(/(\d{2,4})\s*k?cal/i);
-        if (km) document.getElementById('distInput').value = km[1];
-        if (kcal) document.getElementById('kcalInput').value = kcal[1];
-        txt.textContent = (km || kcal) ? 'อ่านค่าเบื้องต้นสำเร็จ กรุณาตรวจสอบอีกครั้ง' : 'ไม่พบตัวเลขชัด กรุณากรอกเองได้เลยครับ';
+        const parsed = parseTesseractText(text);
+        const filled = applyParsedWorkoutFields(parsed);
+        txt.textContent = filled.length
+          ? `อ่านได้เบื้องต้น (${filled.join(', ')}) กรุณาตรวจสอบอีกครั้ง`
+          : 'ไม่พบตัวเลขชัด กรุณากรอกเองได้เลยครับ';
       } catch (e) {
         txt.textContent = 'ไม่สามารถอ่านรูปได้ กรุณากรอกข้อมูลเอง';
       } finally {

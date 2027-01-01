@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Med 8 KKU Workout (index_V94)</title>
+  <title>Med 8 KKU Workout (index_V95)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Itim&family=Kanit:wght@500;600;700;800&family=Mali:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -2294,7 +2294,7 @@
       const dateInp = document.getElementById('dateInput');
       const dateBeEl = document.getElementById('dateInputBEValue');
       const syncDateBePreview = () => {
-        if (dateBeEl) dateBeEl.textContent = `${formatThaiDateSlashBE(dateInp.value)} (${formatThaiDateFullBE(dateInp.value)})`;
+        if (dateBeEl) dateBeEl.textContent = formatThaiDateBE(dateInp.value);
       };
       dateInp.value = new Date().toISOString().slice(0, 10);
       dateInp.addEventListener('change', syncDateBePreview);

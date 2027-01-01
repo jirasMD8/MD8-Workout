@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Med 8 KKU Workout (index_V93)</title>
+  <title>Med 8 KKU Workout (index_V93_1)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Itim&family=Kanit:wght@500;600;700;800&family=Mali:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -276,6 +276,7 @@
         <div class="space-y-1">
           <label for="dateInput" class="block text-[11px] font-semibold text-slate-300">📅 วัน / เดือน / ปี</label>
           <input id="dateInput" type="date" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <div id="dateInputBEPreview" class="text-[11px] text-emerald-300 font-semibold px-1">พ.ศ.: -</div>
         </div>
         <div class="space-y-1">
           <label for="activityInput" class="block text-[11px] font-semibold text-slate-300">🏅 กิจกรรม</label>
@@ -559,6 +560,32 @@
       return `${formatThaiDateBE(iso)} ${pad(d.getHours())}:${pad(d.getMinutes())} น.`;
     }
 
+    function formatThaiDateFullBE(isoDate) {
+      if (!isoDate) return '-';
+      const m = String(isoDate).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (!m) return String(isoDate);
+      const yearBE = parseInt(m[1], 10) + 543;
+      const monthIdx = Math.max(0, Math.min(11, parseInt(m[2], 10) - 1));
+      const day = parseInt(m[3], 10);
+      return `${day} ${THAI_MONTHS_SHORT[monthIdx]} พ.ศ. ${yearBE}`;
+    }
+
+    function formatThaiDateTimeFullBE(dateObjOrIso) {
+      const d = dateObjOrIso instanceof Date ? dateObjOrIso : new Date(dateObjOrIso);
+      if (Number.isNaN(d.getTime())) return formatThaiDateFullBE(dateObjOrIso);
+      const pad = n => String(n).padStart(2, '0');
+      const iso = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      return `${formatThaiDateFullBE(iso)} เวลา ${pad(d.getHours())}:${pad(d.getMinutes())} น.`;
+    }
+
+    function formatThaiMonthYearBE(ym) {
+      const m = String(ym || '').trim().match(/^(\d{4})-(\d{2})/);
+      if (!m) return String(ym || '');
+      const yearBE = parseInt(m[1], 10) + 543;
+      const monthIdx = Math.max(0, Math.min(11, parseInt(m[2], 10) - 1));
+      return `${THAI_MONTHS_SHORT[monthIdx]} พ.ศ. ${yearBE}`;
+    }
+
     const DEFAULT_ENCOURAGE_AUDIO_CANDIDATES = [
       'mario-hey-you-very-good-see-you-next-time.mp3',
       'mario-hey-you-very-good-see-you-next-timme.mp3',
@@ -652,7 +679,7 @@
       clearEncourageTimers();
       const quote = ENCOURAGE_QUOTES[Math.floor(Math.random() * ENCOURAGE_QUOTES.length)];
       document.getElementById('encourageUserTitle').textContent = `🎉 ยอดเยี่ยมมากครับ ${userName}!`;
-      document.getElementById('encourageMeta').textContent = `${activity} • ${formatThaiDateBE(dateIso)}`;
+      document.getElementById('encourageMeta').textContent = `${activity} • ${formatThaiDateFullBE(dateIso)} • บันทึก ${formatThaiDateTimeFullBE(new Date())}`;
       document.getElementById('encourageSummary').textContent = `⏱️ ${formatDuration(durationSec)}  |  🔥 ${Math.round(kcal)} kcal  |  🏃 ${Number(dist || 0).toFixed(2)} กม.`;
       document.getElementById('encourageQuote').textContent = `“${quote}”`;
 
@@ -826,7 +853,7 @@
       if (periodConfig.start || periodConfig.end) {
         const sTxt = periodConfig.start ? formatThaiDateBE(periodConfig.start) : '...';
         const eTxt = periodConfig.end ? formatThaiDateBE(periodConfig.end) : '...';
-        textEl.textContent = `${sTxt} ถึง ${eTxt}`;
+        textEl.textContent = `${periodConfig.start ? formatThaiDateFullBE(periodConfig.start) : '...'} ถึง ${periodConfig.end ? formatThaiDateFullBE(periodConfig.end) : '...'}`;
         if (periodConfig.end) {
           const today = new Date(); today.setHours(0,0,0,0);
           const end = new Date(periodConfig.end + 'T00:00:00');
@@ -1791,10 +1818,11 @@
       }
 
       const submittedAt = new Date().toISOString();
-      const submittedAtThaiBE = formatThaiDateTimeBE(submittedAt);
+      const submittedAtThaiBE = formatThaiDateTimeFullBE(submittedAt);
+      const dateBE = formatThaiDateFullBE(date);
       const entry = {
         id: 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        user: selectedUser, date, activityDate: date, submittedDate: date, submittedAt, submittedAtThaiBE,
+        user: selectedUser, date, dateBE, activityDate: date, submittedDate: date, submittedAt, submittedAtBE: submittedAtThaiBE, submittedAtThaiBE,
         activity, dist, kcal, durationSec, pace, hr
       };
       entries.unshift(entry);
@@ -1819,7 +1847,7 @@
       document.getElementById('timeSecInput').value = '';
       document.getElementById('paceInput').value = '';
       document.getElementById('hrInput').value = '';
-      showStatus(`บันทึกเรียบร้อย (${formatThaiDateBE(date)})`);
+      showStatus(`บันทึกเรียบร้อย (${formatThaiDateFullBE(date)})`);
       openEncouragePopup(selectedUser, activity, dist, kcal, durationSec, date);
     }
 
@@ -1904,7 +1932,7 @@
       sel.innerHTML = sorted.map(ym => {
         const [y, m] = ym.split('-');
         const thY = Number(y) + 543;
-        return `<option value="${ym}">${THAI_MONTHS_SHORT[Number(m) - 1] || m} ${thY} (${ym})</option>`;
+        return `<option value="${ym}">${THAI_MONTHS_SHORT[Number(m) - 1] || m} พ.ศ. ${thY}</option>`;
       }).join('');
       sel.value = cur;
       inp.value = cur;
@@ -1984,7 +2012,8 @@
           ? mine.map(e => `
             <div class="bg-slate-800 border border-slate-700 rounded-xl p-2.5 flex items-center justify-between gap-2">
               <div>
-                <div class="font-bold text-white">${formatThaiDateBE(e.date)} • ${normalizeActivityLabel(e.activity ?? e.sport ?? e.type)}</div>
+                <div class="font-bold text-white">${formatThaiDateFullBE(e.date)} • ${normalizeActivityLabel(e.activity ?? e.sport ?? e.type)}</div>
+                <div class="text-slate-400 text-[10px]">บันทึก: ${e.submittedAtBE || e.submittedAtThaiBE || formatThaiDateTimeFullBE(e.submittedAt || e.date)}</div>
                 <div class="text-slate-300 text-[11px]">⏱️ ${formatDuration(e.durationSec)} | 🔥 ${e.kcal} kcal | 🏃 ${Number(e.dist || 0).toFixed(2)} กม.</div>
               </div>
               <button type="button" onclick="openEditEntryModal('${e.id}')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-500/40 text-sky-300 font-semibold">แก้ไข</button>
@@ -2026,7 +2055,8 @@
             </div>
           </div>`;
       } else {
-        title.textContent = '📋 ตารางรวมเปรียบเทียบทุกคน';
+        const periodLabel = modalPeriodMode === 'all' ? 'ทั้งหมด' : (modalPeriodMode === 'competition' ? `${formatThaiDateFullBE(periodConfig.start)} - ${formatThaiDateFullBE(periodConfig.end)}` : formatThaiMonthYearBE(document.getElementById('mMonthInput')?.value || getCurrentMonthISO()));
+        title.textContent = `📋 ตารางรวมเปรียบเทียบทุกคน (${periodLabel})`;
         body.innerHTML = board.length
           ? `<table class="w-full text-left border-collapse">
               <thead><tr class="border-b border-slate-700 text-slate-300">
@@ -2120,7 +2150,7 @@
       const activeCount = Object.keys(countMap).length;
       if (sub) {
         const rangeText = (periodConfig.start || periodConfig.end)
-          ? `${periodConfig.start ? formatThaiDateBE(periodConfig.start) : '...'} ถึง ${periodConfig.end ? formatThaiDateBE(periodConfig.end) : '...'}`
+          ? `${periodConfig.start ? formatThaiDateFullBE(periodConfig.start) : '...'} ถึง ${periodConfig.end ? formatThaiDateFullBE(periodConfig.end) : '...'}`
           : 'ทั้งหมด';
         sub.textContent = `มีประวัติใช้งาน ${people.length} คน (ส่งในช่วงนี้ ${activeCount} คน) • ช่วง: ${rangeText}`;
       }
@@ -2246,7 +2276,15 @@
       updateSavedCount();
       updateAiBadge();
       updateSyncBadge();
-      document.getElementById('dateInput').value = new Date().toISOString().slice(0, 10);
+      const dateInp = document.getElementById('dateInput');
+      const dateBeEl = document.getElementById('dateInputBEPreview');
+      const syncDateBePreview = () => {
+        if (dateBeEl) dateBeEl.textContent = `พ.ศ.: ${formatThaiDateFullBE(dateInp.value)}`;
+      };
+      dateInp.value = new Date().toISOString().slice(0, 10);
+      dateInp.addEventListener('change', syncDateBePreview);
+      dateInp.addEventListener('input', syncDateBePreview);
+      syncDateBePreview();
       const mottoInput = document.getElementById('memberMottoInput');
       if (mottoInput) mottoInput.addEventListener('input', () => { mottoInput.dataset.touched = 'true'; });
       const savedDefault = localStorage.getItem(DEFAULT_USER_KEY);

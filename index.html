@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Med 8 KKU Workout (index_V100)</title>
+  <title>Med 8 KKU Workout (index_V102)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Itim&family=Kanit:wght@500;600;700;800&family=Mali:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -783,6 +783,31 @@
       return a;
     }
 
+    function parseDurationToSec(val, row) {
+      if (typeof val === 'number') return Number.isFinite(val) && val > 0 ? val : 0;
+      const s = String(val ?? '').trim();
+      if (s) {
+        if (/^\d+(?:\.\d+)?$/.test(s)) return Number(s) || 0;
+        const hms = s.match(/^(\d{1,3}):(\d{1,2}):(\d{1,2})$/);
+        if (hms) return Number(hms[1]) * 3600 + Number(hms[2]) * 60 + Number(hms[3]);
+        const ms = s.match(/^(\d{1,3}):(\d{1,2})$/);
+        if (ms) return Number(ms[1]) * 60 + Number(ms[2]);
+        const hrMatch = s.match(/(\d+(?:\.\d+)?)\s*(?:hr|h|ชม\.?|ชั่วโมง)/i);
+        const minMatch = s.match(/(\d+(?:\.\d+)?)\s*(?:min|m|นาที)/i);
+        const secMatch = s.match(/(\d+(?:\.\d+)?)\s*(?:sec|s|วิ|วินาที)/i);
+        if (hrMatch || minMatch || secMatch) {
+          return (hrMatch ? Number(hrMatch[1]) * 3600 : 0)
+               + (minMatch ? Number(minMatch[1]) * 60 : 0)
+               + (secMatch ? Number(secMatch[1]) : 0);
+        }
+      }
+      if (row && typeof row === 'object') {
+        const minField = Number(row.durationMin ?? row.duration_min ?? row.minutes ?? row.timeMin ?? 0) || 0;
+        if (minField > 0) return minField * 60;
+      }
+      return 0;
+    }
+
     function normalizeEntry(row, idx = 0) {
       const r = row && typeof row === 'object' ? row : {};
       const rawAct = r.activity ?? r.sport ?? r.type ?? r.workoutType ?? r.exercise ?? r.activityName ?? '';
@@ -799,7 +824,7 @@
         activity: normalizeActivityLabel(rawAct),
         dist: Number(r.dist ?? r.distance ?? 0) || 0,
         kcal: Number(r.kcal ?? r.calories ?? 0) || 0,
-        durationSec: Number(r.durationSec ?? r.duration_sec ?? 0) || 0
+        durationSec: parseDurationToSec(r.durationSec ?? r.duration_sec ?? r.duration ?? r.time ?? r.timeStr ?? r.durationText ?? 0, r)
       };
     }
 

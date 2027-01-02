@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Med 8 KKU Workout (index_V95)</title>
+  <title>Med 8 KKU Workout (index_V96)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Itim&family=Kanit:wght@500;600;700;800&family=Mali:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -377,7 +377,7 @@
 
   <!-- Compare / History / Edit Modal -->
   <div id="compareModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="w-full max-w-lg max-h-[90dvh] flex flex-col bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden">
+    <div id="compareModalBox" class="w-full max-w-lg max-h-[90dvh] flex flex-col bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden">
       <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800">
         <h2 id="compareModalTitle" class="text-sm font-bold text-white">ตารางเปรียบเทียบ</h2>
         <button type="button" onclick="closeCompareModal()" class="text-slate-400 hover:text-white text-sm">ปิด ✕</button>
@@ -1921,7 +1921,7 @@
     }
 
 
-    let modalPeriodMode = 'monthly';
+    let modalPeriodMode = 'competition';
     let currentCompareMode = 'alltable';
 
     function getCurrentMonthISO() {
@@ -2000,6 +2000,22 @@
 
     function openCompareModal(mode) {
       currentCompareMode = mode || currentCompareMode || 'alltable';
+      if (modalPeriodMode === 'competition' && !(periodConfig.start || periodConfig.end)) {
+        modalPeriodMode = 'monthly';
+      }
+      ['competition', 'monthly', 'all'].forEach(m => {
+        const btn = document.getElementById('mMode-' + m);
+        if (!btn) return;
+        btn.className = (m === modalPeriodMode)
+          ? 'px-2.5 py-1 rounded-full bg-emerald-500 text-slate-950 font-bold'
+          : 'px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
+      });
+      document.getElementById('mMonthWrap')?.classList.toggle('hidden', modalPeriodMode !== 'monthly');
+      const mBox = document.getElementById('compareModalBox');
+      if (mBox) {
+        mBox.classList.toggle('max-w-lg', currentCompareMode !== 'infographic');
+        mBox.classList.toggle('max-w-3xl', currentCompareMode === 'infographic');
+      }
       buildModalMonthOptions();
       const modal = document.getElementById('compareModal');
       const title = document.getElementById('compareModalTitle');
@@ -2056,19 +2072,91 @@
             </div>
           </div>`;
       } else if (mode === 'infographic') {
-        title.textContent = '📊 สรุปภาพรวม (Infographic)';
+        const periodLabel = modalPeriodMode === 'all'
+          ? 'ทั้งหมด'
+          : (modalPeriodMode === 'competition' && (periodConfig.start || periodConfig.end)
+              ? `${periodConfig.start ? formatThaiDateBE(periodConfig.start) : '...'} - ${periodConfig.end ? formatThaiDateBE(periodConfig.end) : '...'}`
+              : formatThaiMonthYearBE(document.getElementById('mMonthInput')?.value || getCurrentMonthISO()));
+        title.textContent = `📊 Infographic กราฟแท่ง (${periodLabel})`;
+
+        const renderVerticalBarChart = (chartTitle, metricKey, valueFormatter, barColorClass, unitLabel) => {
+          const males = board.filter(r => r.gender === 'M' && r[metricKey] > 0).sort((a, b) => b[metricKey] - a[metricKey] || a.user.localeCompare(b.user, 'th'));
+          const females = board.filter(r => r.gender === 'F' && r[metricKey] > 0).sort((a, b) => b[metricKey] - a[metricKey] || a.user.localeCompare(b.user, 'th'));
+          const ordered = [
+            ...males.map((r, i) => ({ ...r, gRank: i + 1, gLabel: 'ช' })),
+            ...females.map((r, i) => ({ ...r, gRank: i + 1, gLabel: 'ญ' }))
+          ];
+          if (!ordered.length) {
+            return `
+              <div class="bg-slate-800/70 border border-slate-700 rounded-2xl p-3 space-y-2">
+                <div class="text-xs font-bold text-slate-200">${chartTitle}</div>
+                <p class="text-[11px] text-slate-400 text-center py-4">ยังไม่มีข้อมูลในช่วงเวลานี้</p>
+              </div>`;
+          }
+          const maxVal = Math.max(...ordered.map(r => Number(r[metricKey]) || 0), 1);
+          const barsHtml = ordered.map(r => {
+            const val = Number(r[metricKey]) || 0;
+            const pct = Math.max(12, Math.round((val / maxVal) * 100));
+            const heightPx = Math.round((pct / 100) * 130);
+            const avUrl = getAvatarDataUrlForUser(r.user);
+            const avHtml = avUrl
+              ? `<img src="${avUrl}" alt="${r.user}" class="w-8 h-8 rounded-full object-cover border-2 ${r.gLabel === 'ช' ? 'border-sky-400' : 'border-pink-400'} shadow" />`
+              : `<div class="w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-bold text-white border-2 ${r.gLabel === 'ช' ? 'bg-sky-700 border-sky-400' : 'bg-pink-700 border-pink-400'} shadow">${r.user.charAt(0)}</div>`;
+            const barFill = r.gLabel === 'ช'
+              ? barColorClass.male
+              : barColorClass.female;
+            const divider = (r.gLabel === 'ญ' && r.gRank === 1 && males.length > 0)
+              ? `<div class="w-px self-stretch bg-slate-600/80 mx-1 my-2 shrink-0" title="แยกกลุ่มชาย/หญิง"></div>`
+              : '';
+            return `${divider}
+              <div class="flex flex-col items-center justify-end shrink-0 w-14 pt-1">
+                <div class="flex flex-col items-center gap-0.5 mb-1">
+                  <span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold leading-none ${r.gLabel === 'ช' ? 'bg-sky-500/25 text-sky-200 border border-sky-400/40' : 'bg-pink-500/25 text-pink-200 border border-pink-400/40'}">${r.gLabel}.${r.gRank}</span>
+                  ${avHtml}
+                  <span class="text-[10px] font-bold text-white truncate max-w-[54px] leading-tight text-center" title="${r.user}">${r.user}</span>
+                  <span class="text-[9px] font-extrabold text-amber-200 tabular-nums leading-tight whitespace-nowrap">${valueFormatter(val)}</span>
+                </div>
+                <div class="w-8 rounded-t-lg ${barFill} shadow-inner transition-all" style="height:${heightPx}px" title="${r.user}: ${valueFormatter(val)} ${unitLabel}"></div>
+              </div>`;
+          }).join('');
+
+          return `
+            <div class="bg-slate-800/80 border border-slate-700/90 rounded-2xl p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-xs font-bold text-white">${chartTitle}</div>
+                <div class="flex items-center gap-1.5 text-[10px]">
+                  <span class="inline-flex items-center gap-1 text-sky-300"><span class="w-2 h-2 rounded-sm bg-sky-500"></span>ชาย (${males.length})</span>
+                  <span class="inline-flex items-center gap-1 text-pink-300"><span class="w-2 h-2 rounded-sm bg-pink-500"></span>หญิง (${females.length})</span>
+                </div>
+              </div>
+              <div class="overflow-x-auto pb-1">
+                <div class="flex items-end gap-1.5 min-w-max px-1 pt-2 border-b border-slate-600/80 min-h-[225px]">
+                  ${barsHtml}
+                </div>
+              </div>
+            </div>`;
+        };
+
         const totalSec = board.reduce((s, r) => s + r.timeSec, 0);
         const totalKcal = board.reduce((s, r) => s + r.kcal, 0);
         const totalDist = board.reduce((s, r) => s + r.runWalkDist, 0);
+        const totalCount = board.reduce((s, r) => s + r.count, 0);
+
         body.innerHTML = `
-          <div class="bg-gradient-to-br from-emerald-900/40 to-slate-800 border border-emerald-500/40 rounded-2xl p-4 text-center space-y-2">
-            <div class="text-sm font-bold text-emerald-300">Med 8 KKU Forever Young</div>
-            <div class="grid grid-cols-3 gap-2 pt-1">
-              <div><div class="text-lg font-extrabold text-white">${formatDuration(totalSec)}</div><div class="text-[10px] text-slate-300">เวลารวม</div></div>
-              <div><div class="text-lg font-extrabold text-amber-300">${Math.round(totalKcal)}</div><div class="text-[10px] text-slate-300">แคลอรี่รวม</div></div>
-              <div><div class="text-lg font-extrabold text-sky-300">${totalDist.toFixed(2)}</div><div class="text-[10px] text-slate-300">กม. วิ่ง/เดิน</div></div>
+          <div class="bg-gradient-to-br from-emerald-900/40 to-slate-800 border border-emerald-500/40 rounded-2xl p-3 text-center space-y-1.5">
+            <div class="text-xs font-bold text-emerald-300">Med 8 KKU Forever Young • สรุปรวม (${periodLabel})</div>
+            <div class="grid grid-cols-4 gap-1.5 pt-1">
+              <div class="bg-slate-900/50 rounded-xl py-1.5 px-1"><div class="text-sm font-extrabold text-teal-300 tabular-nums">${totalCount}</div><div class="text-[9px] text-slate-300">จำนวนครั้ง</div></div>
+              <div class="bg-slate-900/50 rounded-xl py-1.5 px-1"><div class="text-sm font-extrabold text-white tabular-nums">${formatDuration(totalSec)}</div><div class="text-[9px] text-slate-300">เวลารวม</div></div>
+              <div class="bg-slate-900/50 rounded-xl py-1.5 px-1"><div class="text-sm font-extrabold text-amber-300 tabular-nums">${Math.round(totalKcal)}</div><div class="text-[9px] text-slate-300">kcal</div></div>
+              <div class="bg-slate-900/50 rounded-xl py-1.5 px-1"><div class="text-sm font-extrabold text-sky-300 tabular-nums">${totalDist.toFixed(1)}</div><div class="text-[9px] text-slate-300">กม.</div></div>
             </div>
-          </div>`;
+          </div>
+          ${renderVerticalBarChart('1) จำนวนครั้งที่ทำกิจกรรม', 'count', v => `${v} ครั้ง`, { male: 'bg-gradient-to-t from-sky-700 to-sky-400', female: 'bg-gradient-to-t from-pink-700 to-pink-400' }, 'ครั้ง')}
+          ${renderVerticalBarChart('2) ผลรวมเวลาที่ทำกิจกรรม', 'timeSec', v => formatDuration(v), { male: 'bg-gradient-to-t from-teal-700 to-teal-400', female: 'bg-gradient-to-t from-rose-700 to-rose-400' }, '')}
+          ${renderVerticalBarChart('3) ผลรวม Kcal', 'kcal', v => `${Math.round(v)}`, { male: 'bg-gradient-to-t from-amber-700 to-amber-400', female: 'bg-gradient-to-t from-orange-700 to-orange-400' }, 'kcal')}
+          ${renderVerticalBarChart('4) ผลรวมระยะทาง (วิ่ง/เดิน)', 'runWalkDist', v => `${v.toFixed(2)}`, { male: 'bg-gradient-to-t from-indigo-700 to-indigo-400', female: 'bg-gradient-to-t from-fuchsia-700 to-fuchsia-400' }, 'กม.')}
+        `;
       } else {
         const periodLabel = modalPeriodMode === 'all' ? 'ทั้งหมด' : (modalPeriodMode === 'competition' ? `${formatThaiDateFullBE(periodConfig.start)} - ${formatThaiDateFullBE(periodConfig.end)}` : formatThaiMonthYearBE(document.getElementById('mMonthInput')?.value || getCurrentMonthISO()));
         title.textContent = `📋 ตารางรวมเปรียบเทียบทุกคน (${periodLabel})`;

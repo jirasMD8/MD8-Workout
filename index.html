@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Med 8 KKU Workout (index_V97)</title>
+  <title>Med 8 KKU Workout (index_V98)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Itim&family=Kanit:wght@500;600;700;800&family=Mali:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -168,7 +168,7 @@
           <div id="statKcalRank" class="inline-block px-1.5 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/40 text-[9px] text-amber-200 font-bold leading-none">อันดับ -</div>
         </div>
         <div class="bg-gradient-to-br from-sky-500/20 via-indigo-600/15 to-slate-900 border border-sky-400/50 rounded-xl px-1.5 py-2 text-center space-y-0.5 shadow-sm">
-          <div class="text-[10px] font-semibold text-sky-200 tracking-tight truncate">🏃 วิ่ง/เดิน</div>
+          <div class="text-[10px] font-semibold text-sky-200 tracking-tight truncate">🏃 ระยะทางรวม</div>
           <div id="statRunWalkDistVal" class="text-xs sm:text-sm font-extrabold text-white leading-tight tabular-nums">-</div>
           <div id="statRunWalkDistRank" class="inline-block px-1.5 py-0.5 rounded-full bg-sky-500/25 border border-sky-400/40 text-[9px] text-sky-200 font-bold leading-none">อันดับ -</div>
         </div>
@@ -931,13 +931,13 @@
       const me = rows.find(r => r.user === selectedUser);
       const timeSorted = [...rows].sort((a, b) => b.timeSec - a.timeSec);
       const kcalSorted = [...rows].sort((a, b) => b.kcal - a.kcal);
-      const distSorted = [...rows].sort((a, b) => b.runWalkDist - a.runWalkDist);
+      const distSorted = [...rows].sort((a, b) => (b.totalDist || 0) - (a.totalDist || 0));
 
       document.getElementById('statTimeVal').textContent = me ? formatDuration(me.timeSec) : '-';
       document.getElementById('statTimeRank').textContent = me ? `อันดับ ${timeSorted.findIndex(r => r.user === selectedUser) + 1}` : 'อันดับ -';
       document.getElementById('statKcalVal').textContent = me ? `${Math.round(me.kcal)}` : '-';
       document.getElementById('statKcalRank').textContent = me ? `อันดับ ${kcalSorted.findIndex(r => r.user === selectedUser) + 1}` : 'อันดับ -';
-      document.getElementById('statRunWalkDistVal').textContent = me ? `${me.runWalkDist.toFixed(2)} กม.` : '-';
+      document.getElementById('statRunWalkDistVal').textContent = me ? `${(me.totalDist || 0).toFixed(2)} กม.` : '-';
       document.getElementById('statRunWalkDistRank').textContent = me ? `อันดับ ${distSorted.findIndex(r => r.user === selectedUser) + 1}` : 'อันดับ -';
     }
 

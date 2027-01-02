@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Med 8 KKU Workout (index_V99)</title>
+  <title>Med 8 KKU Workout (index_V100)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Itim&family=Kanit:wght@500;600;700;800&family=Mali:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -787,11 +787,15 @@
       const r = row && typeof row === 'object' ? row : {};
       const rawAct = r.activity ?? r.sport ?? r.type ?? r.workoutType ?? r.exercise ?? r.activityName ?? '';
       const rawDate = String(r.date || r.activityDate || r.submittedDate || '').slice(0, 10);
+      const normDate = normalizeIsoDateOnly(rawDate || r.activityDate || r.submittedDate || '');
+      const rawGender = String(r.gender || r.sex || '').trim().toUpperCase();
+      const gender = (rawGender === 'F' || rawGender === 'หญิง') ? 'F' : ((rawGender === 'M' || rawGender === 'ชาย') ? 'M' : '');
       return {
         ...r,
-        id: r.id || ('entry_' + idx + '_' + (r.user || 'u') + '_' + rawDate),
+        id: r.id || ('entry_' + idx + '_' + (r.user || 'u') + '_' + normDate),
         user: String(r.user || r.name || '').trim(),
-        date: rawDate,
+        gender,
+        date: normDate,
         activity: normalizeActivityLabel(rawAct),
         dist: Number(r.dist ?? r.distance ?? 0) || 0,
         kcal: Number(r.kcal ?? r.calories ?? 0) || 0,
@@ -912,7 +916,7 @@
       getFilteredEntries().forEach(e => {
         if (!map[e.user]) {
           const mem = members.find(m => m.name === e.user);
-          map[e.user] = { user: e.user, gender: mem ? mem.gender : 'M', timeSec: 0, kcal: 0, runWalkDist: 0, totalDist: 0, count: 0 };
+          map[e.user] = { user: e.user, gender: e.gender || (mem ? mem.gender : 'M'), timeSec: 0, kcal: 0, runWalkDist: 0, totalDist: 0, count: 0 };
         }
         map[e.user].timeSec += Number(e.durationSec || 0);
         map[e.user].kcal += Number(e.kcal || 0);
@@ -1991,13 +1995,32 @@
       openCompareModal(currentCompareMode);
     }
 
+    function normalizeIsoDateOnly(val) {
+      const s = String(val || '').trim();
+      const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+      const d = new Date(s);
+      if (!Number.isNaN(d.getTime())) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+      return s.slice(0, 10);
+    }
+
     function getModalFilteredEntries() {
       if (modalPeriodMode === 'all') return entries;
-      if (modalPeriodMode === 'competition' && periodConfig.start && periodConfig.end) {
-        return entries.filter(e => e.date >= periodConfig.start && e.date <= periodConfig.end);
+      if (modalPeriodMode === 'competition' && (periodConfig.start || periodConfig.end)) {
+        const startIso = periodConfig.start ? normalizeIsoDateOnly(periodConfig.start) : '';
+        const endIso = periodConfig.end ? normalizeIsoDateOnly(periodConfig.end) : '';
+        return entries.filter(e => {
+          const d = normalizeIsoDateOnly(e.date || e.activityDate || e.submittedDate);
+          if (!d) return false;
+          if (startIso && d < startIso) return false;
+          if (endIso && d > endIso) return false;
+          return true;
+        });
       }
       const ym = document.getElementById('mMonthInput')?.value || getCurrentMonthISO();
-      return entries.filter(e => (e.date || '').startsWith(ym));
+      return entries.filter(e => normalizeIsoDateOnly(e.date || e.activityDate || e.submittedDate).startsWith(ym));
     }
 
     function openCompareModal(mode, skipCloudSync = false) {
@@ -2030,12 +2053,18 @@
       const modal = document.getElementById('compareModal');
       const title = document.getElementById('compareModalTitle');
       const body = document.getElementById('compareModalBody');
-      const filtered = getModalFilteredEntries();
+      let filtered = getModalFilteredEntries();
+      let autoSwitchedFromCompetition = false;
+      if (currentCompareMode === 'infographic' && modalPeriodMode === 'competition' && filtered.length === 0 && entries.length > 0) {
+        modalPeriodMode = 'all';
+        filtered = entries;
+        autoSwitchedFromCompetition = true;
+      }
       const map = {};
       filtered.forEach(e => {
         if (!map[e.user]) {
           const mem = members.find(m => m.name === e.user);
-          map[e.user] = { user: e.user, gender: mem ? mem.gender : 'M', timeSec: 0, kcal: 0, runWalkDist: 0, totalDist: 0, count: 0 };
+          map[e.user] = { user: e.user, gender: e.gender || (mem ? mem.gender : 'M'), timeSec: 0, kcal: 0, runWalkDist: 0, totalDist: 0, count: 0 };
         }
         map[e.user].timeSec += Number(e.durationSec || 0);
         map[e.user].kcal += Number(e.kcal || 0);
@@ -2155,6 +2184,7 @@
         const totalCount = board.reduce((s, r) => s + r.count, 0);
 
         body.innerHTML = `
+          ${autoSwitchedFromCompetition ? '<div class="bg-amber-500/15 border border-amber-400/40 text-amber-200 rounded-xl px-3 py-2 text-[11px] text-center">ไม่พบข้อมูลในช่วงแข่งขัน (1 ม.ค. 2570 - 30 เม.ย. 2570) จึงสลับมาแสดงข้อมูล <strong>ทั้งหมด</strong> แทนครับ</div>' : ''}
           <div class="bg-gradient-to-br from-emerald-900/40 to-slate-800 border border-emerald-500/40 rounded-2xl p-3 text-center space-y-1.5">
             <div class="text-xs font-bold text-emerald-300">Med 8 KKU Forever Young • สรุปรวม (${periodLabel})</div>
             <div class="grid grid-cols-4 gap-1.5 pt-1">

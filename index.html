@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Med 8 KKU Workout (index_V98)</title>
+  <title>Med 8 KKU Workout (index_V99)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Itim&family=Kanit:wght@500;600;700;800&family=Mali:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -2000,8 +2000,16 @@
       return entries.filter(e => (e.date || '').startsWith(ym));
     }
 
-    function openCompareModal(mode) {
+    function openCompareModal(mode, skipCloudSync = false) {
       currentCompareMode = mode || currentCompareMode || 'alltable';
+      if (!skipCloudSync && getSyncUrl()) {
+        syncFromCloud(false).then(() => {
+          const modalEl = document.getElementById('compareModal');
+          if (modalEl && !modalEl.classList.contains('hidden')) {
+            openCompareModal(currentCompareMode, true);
+          }
+        });
+      }
       if (modalPeriodMode === 'competition' && !(periodConfig.start || periodConfig.end)) {
         modalPeriodMode = 'monthly';
       }
@@ -2401,6 +2409,7 @@
       }
       renderActiveUserBox();
       autoImportAvatarPackFromFolder();
+      if (getSyncUrl()) syncFromCloud(false);
     }
 
     init();

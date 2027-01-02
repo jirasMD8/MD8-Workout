@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Med 8 KKU Workout (index_V96)</title>
+  <title>Med 8 KKU Workout (index_V97)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Itim&family=Kanit:wght@500;600;700;800&family=Mali:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -912,12 +912,14 @@
       getFilteredEntries().forEach(e => {
         if (!map[e.user]) {
           const mem = members.find(m => m.name === e.user);
-          map[e.user] = { user: e.user, gender: mem ? mem.gender : 'M', timeSec: 0, kcal: 0, runWalkDist: 0, count: 0 };
+          map[e.user] = { user: e.user, gender: mem ? mem.gender : 'M', timeSec: 0, kcal: 0, runWalkDist: 0, totalDist: 0, count: 0 };
         }
         map[e.user].timeSec += Number(e.durationSec || 0);
         map[e.user].kcal += Number(e.kcal || 0);
+        const distVal = Number(e.dist || 0);
+        map[e.user].totalDist = (map[e.user].totalDist || 0) + distVal;
         if (e.activity === 'วิ่ง' || e.activity === 'เดิน') {
-          map[e.user].runWalkDist += Number(e.dist || 0);
+          map[e.user].runWalkDist += distVal;
         }
         map[e.user].count += 1;
       });
@@ -2025,12 +2027,14 @@
       filtered.forEach(e => {
         if (!map[e.user]) {
           const mem = members.find(m => m.name === e.user);
-          map[e.user] = { user: e.user, gender: mem ? mem.gender : 'M', timeSec: 0, kcal: 0, runWalkDist: 0, count: 0 };
+          map[e.user] = { user: e.user, gender: mem ? mem.gender : 'M', timeSec: 0, kcal: 0, runWalkDist: 0, totalDist: 0, count: 0 };
         }
         map[e.user].timeSec += Number(e.durationSec || 0);
         map[e.user].kcal += Number(e.kcal || 0);
+        const distVal = Number(e.dist || 0);
+        map[e.user].totalDist = (map[e.user].totalDist || 0) + distVal;
         if (e.activity === 'วิ่ง' || e.activity === 'เดิน') {
-          map[e.user].runWalkDist += Number(e.dist || 0);
+          map[e.user].runWalkDist += distVal;
         }
         map[e.user].count += 1;
       });
@@ -2139,7 +2143,7 @@
 
         const totalSec = board.reduce((s, r) => s + r.timeSec, 0);
         const totalKcal = board.reduce((s, r) => s + r.kcal, 0);
-        const totalDist = board.reduce((s, r) => s + r.runWalkDist, 0);
+        const totalDist = board.reduce((s, r) => s + (r.totalDist ?? r.runWalkDist), 0);
         const totalCount = board.reduce((s, r) => s + r.count, 0);
 
         body.innerHTML = `
@@ -2155,7 +2159,7 @@
           ${renderVerticalBarChart('1) จำนวนครั้งที่ทำกิจกรรม', 'count', v => `${v} ครั้ง`, { male: 'bg-gradient-to-t from-sky-700 to-sky-400', female: 'bg-gradient-to-t from-pink-700 to-pink-400' }, 'ครั้ง')}
           ${renderVerticalBarChart('2) ผลรวมเวลาที่ทำกิจกรรม', 'timeSec', v => formatDuration(v), { male: 'bg-gradient-to-t from-teal-700 to-teal-400', female: 'bg-gradient-to-t from-rose-700 to-rose-400' }, '')}
           ${renderVerticalBarChart('3) ผลรวม Kcal', 'kcal', v => `${Math.round(v)}`, { male: 'bg-gradient-to-t from-amber-700 to-amber-400', female: 'bg-gradient-to-t from-orange-700 to-orange-400' }, 'kcal')}
-          ${renderVerticalBarChart('4) ผลรวมระยะทาง (วิ่ง/เดิน)', 'runWalkDist', v => `${v.toFixed(2)}`, { male: 'bg-gradient-to-t from-indigo-700 to-indigo-400', female: 'bg-gradient-to-t from-fuchsia-700 to-fuchsia-400' }, 'กม.')}
+          ${renderVerticalBarChart('4) ผลรวมระยะทาง', 'totalDist', v => `${v.toFixed(2)}`, { male: 'bg-gradient-to-t from-indigo-700 to-indigo-400', female: 'bg-gradient-to-t from-fuchsia-700 to-fuchsia-400' }, 'กม.')}
         `;
       } else {
         const periodLabel = modalPeriodMode === 'all' ? 'ทั้งหมด' : (modalPeriodMode === 'competition' ? `${formatThaiDateFullBE(periodConfig.start)} - ${formatThaiDateFullBE(periodConfig.end)}` : formatThaiMonthYearBE(document.getElementById('mMonthInput')?.value || getCurrentMonthISO()));
